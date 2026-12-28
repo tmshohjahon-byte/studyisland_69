@@ -1,0 +1,80 @@
+:root {
+  color-scheme: light;
+  font-family: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #17335e;
+  --ink-soft: #58708f;
+  --ink-muted: #7c8da6;
+  --line: #d8e4f1;
+  --line-strong: #c6d6e8;
+  --blue: #3781e8;
+  --blue-dark: #2058ad;
+  --blue-soft: #eaf3ff;
+  --blue-pale: #f4f8ff;
+  --navy: #173a73;
+  --green: #348d54;
+  --green-soft: #eaf7ed;
+  --red: #c94439;
+  --red-soft: #fff0ed;
+  --amber: #9a6500;
+  --amber-soft: #fff6df;
+  --bg: #f3f7fc;
+  --card: #ffffff;
+  --gold: #f2b439;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --shadow-card: 0 8px 24px rgba(35, 67, 112, 0.06);
+  --shadow-float: 0 22px 64px rgba(18, 43, 82, 0.2);
+  --focus-ring: 0 0 0 3px rgba(242, 180, 57, 0.42);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--bg);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #cfe3ff;
+  color: var(--navy);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

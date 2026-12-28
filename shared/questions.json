@@ -1,0 +1,919 @@
+{
+  "schema": "study-island-questions",
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "questions": [
+    {
+      "id": "math-01",
+      "topic": "math",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "What is 7 × 8?",
+      "choices": [
+        "54",
+        "56",
+        "63",
+        "48"
+      ],
+      "answer": 1,
+      "why": "7 × 8 = 56. A nearby fact helps: 7 × 7 = 49, and 49 + 7 = 56.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "math-02",
+      "topic": "math",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "What is 25% of 80?",
+      "choices": [
+        "15",
+        "20",
+        "25",
+        "30"
+      ],
+      "answer": 1,
+      "why": "25% means one quarter. 80 ÷ 4 = 20.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "math-03",
+      "topic": "math",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "Solve for x: 3x + 6 = 21",
+      "choices": [
+        "3",
+        "5",
+        "7",
+        "9"
+      ],
+      "answer": 1,
+      "why": "Subtract 6 from both sides: 3x = 15. Then divide by 3: x = 5.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "math-04",
+      "topic": "math",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "A rectangle is 6 cm long and 4 cm wide. What is its area?",
+      "choices": [
+        "10 cm²",
+        "20 cm²",
+        "24 cm²",
+        "28 cm²"
+      ],
+      "answer": 2,
+      "why": "Area of a rectangle = length × width = 6 × 4 = 24 cm².",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "math-05",
+      "topic": "math",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "Which of these numbers is prime?",
+      "choices": [
+        "21",
+        "27",
+        "29",
+        "33"
+      ],
+      "answer": 2,
+      "why": "29 has only two factors: 1 and 29. The others can be divided by 3 or 7.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "math-06",
+      "topic": "math",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "What is 1/2 + 1/4?",
+      "choices": [
+        "2/6",
+        "3/4",
+        "1/6",
+        "2/4"
+      ],
+      "answer": 1,
+      "why": "Change 1/2 to 2/4. Then 2/4 + 1/4 = 3/4.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "math-07",
+      "topic": "math",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "A square has a side length of 9 cm. What is its perimeter?",
+      "choices": [
+        "18 cm",
+        "27 cm",
+        "36 cm",
+        "81 cm"
+      ],
+      "answer": 2,
+      "why": "Perimeter of a square = 4 × side = 4 × 9 = 36 cm. (81 cm² is its area.)",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "math-08",
+      "topic": "math",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "What is 12 ÷ 0.5?",
+      "choices": [
+        "6",
+        "12",
+        "24",
+        "0.24"
+      ],
+      "answer": 2,
+      "why": "Dividing by 0.5 is the same as multiplying by 2. So 12 ÷ 0.5 = 24.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "math-09",
+      "topic": "math",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "The angles inside a triangle always add up to what?",
+      "choices": [
+        "90°",
+        "180°",
+        "270°",
+        "360°"
+      ],
+      "answer": 1,
+      "why": "The three angles of any triangle add up to 180°.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "math-10",
+      "topic": "math",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "What is the square root of 144?",
+      "choices": [
+        "10",
+        "11",
+        "12",
+        "14"
+      ],
+      "answer": 2,
+      "why": "12 × 12 = 144, so √144 = 12.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "math-11",
+      "topic": "math",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "What is (-3) × (-5)?",
+      "choices": [
+        "-15",
+        "-8",
+        "8",
+        "15"
+      ],
+      "answer": 3,
+      "why": "A negative number times a negative number gives a positive answer: 3 × 5 = 15.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "math-12",
+      "topic": "math",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "What is 2³ + 3²?",
+      "choices": [
+        "12",
+        "17",
+        "25",
+        "35"
+      ],
+      "answer": 1,
+      "why": "2³ = 8 and 3² = 9. Then 8 + 9 = 17.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "science-01",
+      "topic": "science",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "What is the chemical formula for water?",
+      "choices": [
+        "CO₂",
+        "H₂O",
+        "O₂",
+        "NaCl"
+      ],
+      "answer": 1,
+      "why": "Water is H₂O: two hydrogen atoms and one oxygen atom.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "science-02",
+      "topic": "science",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "Which planet is closest to the Sun?",
+      "choices": [
+        "Venus",
+        "Earth",
+        "Mercury",
+        "Mars"
+      ],
+      "answer": 2,
+      "why": "Mercury is the closest planet to the Sun.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "science-03",
+      "topic": "science",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "Which gas do plants take from the air to make food?",
+      "choices": [
+        "Oxygen",
+        "Carbon dioxide",
+        "Nitrogen",
+        "Hydrogen"
+      ],
+      "answer": 1,
+      "why": "In photosynthesis, plants take in carbon dioxide and water, and release oxygen.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "science-04",
+      "topic": "science",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "What is the basic unit of life?",
+      "choices": [
+        "Atom",
+        "Cell",
+        "Organ",
+        "Tissue"
+      ],
+      "answer": 1,
+      "why": "All living things are made of cells. A cell is the smallest unit that can be called alive.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "science-05",
+      "topic": "science",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "Which force pulls objects toward the Earth?",
+      "choices": [
+        "Magnetism",
+        "Friction",
+        "Gravity",
+        "Electricity"
+      ],
+      "answer": 2,
+      "why": "Gravity pulls objects toward the center of the Earth.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "science-06",
+      "topic": "science",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "Which organ pumps blood around your body?",
+      "choices": [
+        "Lungs",
+        "Heart",
+        "Liver",
+        "Stomach"
+      ],
+      "answer": 1,
+      "why": "The heart pumps blood through the blood vessels to the whole body.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "science-07",
+      "topic": "science",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "Which state of matter has a fixed volume but no fixed shape?",
+      "choices": [
+        "Solid",
+        "Liquid",
+        "Gas",
+        "Plasma"
+      ],
+      "answer": 1,
+      "why": "Liquid particles can slide past each other. So a liquid takes the shape of its container but keeps its volume.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "science-08",
+      "topic": "science",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "What is the smallest particle that still has the properties of an element?",
+      "choices": [
+        "Cell",
+        "Atom",
+        "Molecule",
+        "Crystal"
+      ],
+      "answer": 1,
+      "why": "An atom is the basic building block of an element. Atoms join to form molecules.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "science-09",
+      "topic": "science",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "Energy that comes from the Sun is called what?",
+      "choices": [
+        "Wind energy",
+        "Solar energy",
+        "Nuclear energy",
+        "Chemical energy"
+      ],
+      "answer": 1,
+      "why": "Solar energy is energy from sunlight. Plants use it to make food.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "science-10",
+      "topic": "science",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "Which of these is a renewable source of energy?",
+      "choices": [
+        "Coal",
+        "Oil",
+        "Wind",
+        "Natural gas"
+      ],
+      "answer": 2,
+      "why": "Wind is renewable: nature replaces it and it does not run out. Coal, oil and gas are fossil fuels.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "science-11",
+      "topic": "science",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "What is the process plants use to make their own food called?",
+      "choices": [
+        "Digestion",
+        "Photosynthesis",
+        "Respiration",
+        "Evaporation"
+      ],
+      "answer": 1,
+      "why": "Photosynthesis uses sunlight, water and carbon dioxide to make sugar and release oxygen.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "history-01",
+      "topic": "history",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "In which year did World War II end?",
+      "choices": [
+        "1918",
+        "1939",
+        "1941",
+        "1945"
+      ],
+      "answer": 3,
+      "why": "World War II ended in 1945.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "history-02",
+      "topic": "history",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "Who was the first President of the United States?",
+      "choices": [
+        "Abraham Lincoln",
+        "George Washington",
+        "Thomas Jefferson",
+        "John Adams"
+      ],
+      "answer": 1,
+      "why": "George Washington became the first U.S. President in 1789.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "history-03",
+      "topic": "history",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "Which ancient civilization built the pyramids of Giza?",
+      "choices": [
+        "Ancient Greeks",
+        "Ancient Romans",
+        "Ancient Egyptians",
+        "Ancient Chinese"
+      ],
+      "answer": 2,
+      "why": "The pyramids of Giza were built in ancient Egypt as tombs for pharaohs.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "history-04",
+      "topic": "history",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "Who was the first person to walk on the Moon?",
+      "choices": [
+        "Yuri Gagarin",
+        "Buzz Aldrin",
+        "Neil Armstrong",
+        "Michael Collins"
+      ],
+      "answer": 2,
+      "why": "Neil Armstrong stepped onto the Moon on 20 July 1969.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "history-05",
+      "topic": "history",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "The Great Wall was built in which country?",
+      "choices": [
+        "Japan",
+        "India",
+        "China",
+        "Mongolia"
+      ],
+      "answer": 2,
+      "why": "The Great Wall of China was built to protect Chinese lands from invaders.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "history-06",
+      "topic": "history",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "Who wrote the play 'Romeo and Juliet'?",
+      "choices": [
+        "Charles Dickens",
+        "William Shakespeare",
+        "Jane Austen",
+        "Mark Twain"
+      ],
+      "answer": 1,
+      "why": "William Shakespeare wrote 'Romeo and Juliet' in the 1590s.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "history-07",
+      "topic": "history",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "Julius Caesar was a leader of which ancient civilization?",
+      "choices": [
+        "Greece",
+        "Egypt",
+        "Rome",
+        "Persia"
+      ],
+      "answer": 2,
+      "why": "Julius Caesar was a Roman general and statesman.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "history-08",
+      "topic": "history",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "In which country did the Industrial Revolution begin?",
+      "choices": [
+        "France",
+        "Great Britain",
+        "Germany",
+        "The United States"
+      ],
+      "answer": 1,
+      "why": "The Industrial Revolution began in Great Britain in the 1700s, with new machines and factories.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "history-09",
+      "topic": "history",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "Who led India's nonviolent movement for independence?",
+      "choices": [
+        "Nelson Mandela",
+        "Mahatma Gandhi",
+        "Martin Luther King Jr.",
+        "Jawaharlal Nehru"
+      ],
+      "answer": 1,
+      "why": "Mahatma Gandhi led India to independence using nonviolent protest.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "history-10",
+      "topic": "history",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "In which year did the Berlin Wall fall?",
+      "choices": [
+        "1961",
+        "1979",
+        "1989",
+        "1991"
+      ],
+      "answer": 2,
+      "why": "The Berlin Wall fell on 9 November 1989.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "history-11",
+      "topic": "history",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "Which explorer reached the Americas in 1492?",
+      "choices": [
+        "Ferdinand Magellan",
+        "Christopher Columbus",
+        "James Cook",
+        "Vasco da Gama"
+      ],
+      "answer": 1,
+      "why": "Christopher Columbus sailed from Spain and reached the Americas in 1492.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "geography-01",
+      "topic": "geography",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "What is the capital of Japan?",
+      "choices": [
+        "Osaka",
+        "Kyoto",
+        "Tokyo",
+        "Seoul"
+      ],
+      "answer": 2,
+      "why": "Tokyo is the capital of Japan.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "geography-02",
+      "topic": "geography",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "Which is the longest river in South America?",
+      "choices": [
+        "Paraná",
+        "Amazon",
+        "Orinoco",
+        "Magdalena"
+      ],
+      "answer": 1,
+      "why": "The Amazon is the longest river in South America. It also carries more water than any other river on Earth.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "geography-03",
+      "topic": "geography",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "Which is the largest ocean on Earth?",
+      "choices": [
+        "Atlantic",
+        "Indian",
+        "Pacific",
+        "Arctic"
+      ],
+      "answer": 2,
+      "why": "The Pacific Ocean is the largest and deepest ocean.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "geography-04",
+      "topic": "geography",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "The Sahara Desert is on which continent?",
+      "choices": [
+        "Asia",
+        "Africa",
+        "Australia",
+        "South America"
+      ],
+      "answer": 1,
+      "why": "The Sahara is in northern Africa. It is the largest hot desert in the world.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "geography-05",
+      "topic": "geography",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "What is the capital of France?",
+      "choices": [
+        "Lyon",
+        "Marseille",
+        "Paris",
+        "Nice"
+      ],
+      "answer": 2,
+      "why": "Paris is the capital of France.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "geography-06",
+      "topic": "geography",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "Which mountain is the highest above sea level?",
+      "choices": [
+        "K2",
+        "Mount Kilimanjaro",
+        "Mount Everest",
+        "Mont Blanc"
+      ],
+      "answer": 2,
+      "why": "Mount Everest is about 8,849 meters high. It is the highest peak above sea level.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "geography-07",
+      "topic": "geography",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "Which is the largest country in the world by land area?",
+      "choices": [
+        "Canada",
+        "China",
+        "The United States",
+        "Russia"
+      ],
+      "answer": 3,
+      "why": "Russia is the largest country by land area. Canada is second.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "geography-08",
+      "topic": "geography",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "Which line divides the Earth into Northern and Southern Hemispheres?",
+      "choices": [
+        "Prime Meridian",
+        "Equator",
+        "Tropic of Cancer",
+        "Arctic Circle"
+      ],
+      "answer": 1,
+      "why": "The Equator is at 0° latitude. It divides the Earth into the Northern and Southern Hemispheres.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "geography-09",
+      "topic": "geography",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "Which country is shaped like a boot?",
+      "choices": [
+        "Spain",
+        "Greece",
+        "Italy",
+        "Portugal"
+      ],
+      "answer": 2,
+      "why": "Italy is shaped like a boot, with Sicily at the 'toe'.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "geography-10",
+      "topic": "geography",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "What is the capital of Australia?",
+      "choices": [
+        "Sydney",
+        "Melbourne",
+        "Canberra",
+        "Perth"
+      ],
+      "answer": 2,
+      "why": "Canberra is the capital of Australia. Sydney is its largest city.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "geography-11",
+      "topic": "geography",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "Which is the largest island in the world?",
+      "choices": [
+        "Madagascar",
+        "Greenland",
+        "Borneo",
+        "New Guinea"
+      ],
+      "answer": 1,
+      "why": "Greenland is the largest island in the world. Australia is counted as a continent, not an island.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "language-01",
+      "topic": "language",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "What is the past tense of 'go'?",
+      "choices": [
+        "goed",
+        "gone",
+        "went",
+        "going"
+      ],
+      "answer": 2,
+      "why": "'Go' is an irregular verb. Its past tense is 'went'.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "language-02",
+      "topic": "language",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "Which word is an adjective?",
+      "choices": [
+        "bright",
+        "run",
+        "slowly",
+        "table"
+      ],
+      "answer": 0,
+      "why": "'Bright' describes a noun, so it is an adjective. 'Run' is a verb and 'slowly' is an adverb.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "language-03",
+      "topic": "language",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "Which sentence is correct?",
+      "choices": [
+        "She don't like coffee.",
+        "She doesn't likes coffee.",
+        "She doesn't like coffee.",
+        "She not like coffee."
+      ],
+      "answer": 2,
+      "why": "With he, she and it, use 'doesn't' plus the base verb: 'She doesn't like coffee.'",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "language-04",
+      "topic": "language",
+      "type": "multiple-choice",
+      "difficulty": "easy",
+      "text": "What is the plural of 'child'?",
+      "choices": [
+        "childs",
+        "childes",
+        "children",
+        "childrens"
+      ],
+      "answer": 2,
+      "why": "'Child' has an irregular plural: one child, two children.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "language-05",
+      "topic": "language",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "Which word is a synonym of 'happy'?",
+      "choices": [
+        "angry",
+        "joyful",
+        "tired",
+        "quiet"
+      ],
+      "answer": 1,
+      "why": "A synonym has a similar meaning. 'Joyful' means almost the same as 'happy'.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "language-06",
+      "topic": "language",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "Which word is the opposite of 'ancient'?",
+      "choices": [
+        "old",
+        "modern",
+        "historic",
+        "aged"
+      ],
+      "answer": 1,
+      "why": "'Ancient' means very old. Its opposite is 'modern'.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "language-07",
+      "topic": "language",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "In the sentence 'The dog runs fast', which word is the verb?",
+      "choices": [
+        "The",
+        "dog",
+        "runs",
+        "fast"
+      ],
+      "answer": 2,
+      "why": "'Runs' shows the action, so it is the verb.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "language-08",
+      "topic": "language",
+      "type": "multiple-choice",
+      "difficulty": "medium",
+      "text": "Choose the correct word: 'If I ___ richer, I would travel the world.'",
+      "choices": [
+        "am",
+        "was",
+        "were",
+        "be"
+      ],
+      "answer": 2,
+      "why": "For unreal or imaginary situations, use 'were': 'If I were richer...'",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "language-09",
+      "topic": "language",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "Which word correctly fills the gap? '___ going to the park.'",
+      "choices": [
+        "Their",
+        "There",
+        "They're",
+        "Theyre"
+      ],
+      "answer": 2,
+      "why": "'They're' is short for 'they are'. 'Their' shows possession, and 'there' means a place.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "language-10",
+      "topic": "language",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "Which punctuation mark ends a question?",
+      "choices": [
+        "A period (.)",
+        "A comma (,)",
+        "A question mark (?)",
+        "An exclamation mark (!)"
+      ],
+      "answer": 2,
+      "why": "A question mark (?) goes at the end of a direct question.",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "language-11",
+      "topic": "language",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "What does the prefix 'pre-' mean?",
+      "choices": [
+        "after",
+        "before",
+        "again",
+        "not"
+      ],
+      "answer": 1,
+      "why": "'Pre-' means before, as in 'preview' (see before) or 'prehistoric' (before written history).",
+      "source": "Study Island legacy bank (game.js)"
+    },
+    {
+      "id": "language-12",
+      "topic": "language",
+      "type": "multiple-choice",
+      "difficulty": "hard",
+      "text": "Which word is spelled correctly?",
+      "choices": [
+        "neccessary",
+        "necesary",
+        "necessary",
+        "necessery"
+      ],
+      "answer": 2,
+      "why": "The correct spelling is 'necessary': one 'c' and two 's' letters.",
+      "source": "Study Island legacy bank (game.js)"
+    }
+  ]
+}

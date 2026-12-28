@@ -1,0 +1,141 @@
+import type { BuildingId, DecorId, ResourceKey } from '@/core/types';
+
+export type IconKind = 'coins' | 'wood' | 'stone' | 'gems' | 'xp';
+
+const ICONS: Record<IconKind, string> = {
+  coins:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#b97f10" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#e0a91b" stroke-width="2.2"/><circle cx="12" cy="12" r="1.6" fill="#b97f10"/></svg>',
+  wood:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6.5" width="19" height="11" rx="5.5" fill="#c98a4b" stroke="#7c4a22" stroke-width="2"/><ellipse cx="18.2" cy="12" rx="3.2" ry="4.4" fill="#f0d9a8" stroke="#7c4a22" stroke-width="1.6"/><ellipse cx="18.2" cy="12" rx="1.3" ry="1.9" fill="none" stroke="#c98a4b" stroke-width="1.2"/></svg>',
+  stone:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 19 L3 12 L7.5 5.5 L16 4 L21 10 L19.5 18.5 L12 21 Z" fill="#c3bdb2" stroke="#77706a" stroke-width="2" stroke-linejoin="round"/><path d="M8 6 L10.5 12 L8 18.5 M10.5 12 L20 11" fill="none" stroke="#8d857c" stroke-width="1.5"/></svg>',
+  gems:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 H17 L21 9 L12 21 L3 9 Z" fill="#5fd8ff" stroke="#177fae" stroke-width="2" stroke-linejoin="round"/><path d="M3 9 H21 M9 9 L12 21 L15 9" fill="none" stroke="#177fae" stroke-width="1.5"/><path d="M9 4 L7 9 H3 M15 4 L17 9 H21" fill="none" stroke="#b6efff" stroke-width="1.2"/></svg>',
+  xp:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 L5 13.5 H11 L9.8 22 L19 10 H13 Z" fill="#ffd23f" stroke="#b97f10" stroke-width="2" stroke-linejoin="round"/></svg>',
+};
+
+/** Small picture for each building in the build list and the info panel. */
+const BUILDING_ICONS: Record<BuildingId, string> = {
+  windmill:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 30 L13 13 H19 L21 30 Z" fill="#f6e7cf" stroke="#9a8d78" stroke-width="1.6" stroke-linejoin="round"/><rect x="14" y="21" width="4" height="6" rx="1" fill="#7c4a22"/><g stroke="#7c4a22" stroke-width="1.2"><rect x="15" y="3" width="2" height="10" rx="1" fill="#ffd23f"/><rect x="15" y="13" width="2" height="10" rx="1" fill="#ffd23f"/><rect x="9" y="12" width="10" height="2" rx="1" fill="#ffd23f"/><rect x="13" y="12" width="10" height="2" rx="1" fill="#ffd23f"/></g><circle cx="16" cy="13" r="2" fill="#ef5a45" stroke="#9a2a20" stroke-width="1"/></svg>',
+  garden:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 18 V29" stroke="#2f8f3a" stroke-width="2.4" stroke-linecap="round"/><path d="M16 24 C11 23 9 25 8 27 C11 28 14 27 16 24 Z" fill="#58c23c"/><g fill="#ff93b6" stroke="#c9567c" stroke-width="1"><circle cx="16" cy="8" r="4"/><circle cx="10" cy="12" r="3.6"/><circle cx="22" cy="12" r="3.6"/><circle cx="12" cy="17" r="3.4"/><circle cx="20" cy="17" r="3.4"/></g><circle cx="16" cy="13" r="2.6" fill="#ffd23f" stroke="#b97f10" stroke-width="1"/></svg>',
+  cottage:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="15" width="20" height="14" rx="1.5" fill="#fff3df" stroke="#9a8d78" stroke-width="1.6"/><path d="M3 16 L16 5 L29 16 Z" fill="#ef5a45" stroke="#9a2a20" stroke-width="1.6" stroke-linejoin="round"/><rect x="18" y="6" width="3" height="5" fill="#cfc7b8" stroke="#8d857c" stroke-width="1"/><rect x="13.5" y="21" width="5" height="8" rx="1" fill="#7c4a22"/><rect x="8" y="19" width="4" height="4" fill="#ffe27a" stroke="#b97f10" stroke-width="1"/></svg>',
+  school:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="24" height="12" rx="1.5" fill="#fff3df" stroke="#9a8d78" stroke-width="1.6"/><path d="M2 17 L16 8 L30 17 Z" fill="#2ec4b6" stroke="#157a71" stroke-width="1.6" stroke-linejoin="round"/><rect x="14" y="2" width="4" height="7" rx="1" fill="#f6e7cf" stroke="#9a8d78" stroke-width="1.2"/><path d="M18 2 L24 4 L18 6 Z" fill="#ef5a45"/><rect x="13.5" y="21" width="5" height="7" rx="1" fill="#7c4a22"/><rect x="7" y="20" width="4" height="4" fill="#ffe27a" stroke="#b97f10" stroke-width="1"/><rect x="21" y="20" width="4" height="4" fill="#ffe27a" stroke="#b97f10" stroke-width="1"/></svg>',
+  farm:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="14" width="19" height="14" rx="1.5" fill="#ef5a45" stroke="#9a2a20" stroke-width="1.6"/><path d="M6 15 L17.5 6 L29 15 Z" fill="#c93f2f" stroke="#7d1f16" stroke-width="1.5" stroke-linejoin="round"/><rect x="13" y="19" width="8" height="9" fill="#fff3df" stroke="#9a8d78" stroke-width="1.4"/><path d="M13 19 L17 14 L21 19" fill="none" stroke="#9a8d78" stroke-width="1.4"/><rect x="2" y="11" width="6" height="17" rx="2" fill="#cfc7b8" stroke="#77706a" stroke-width="1.6"/><path d="M2 12 Q5 6 8 12 Z" fill="#4b8df5" stroke="#1f4fa8" stroke-width="1.2"/></svg>',
+  lumberyard:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="19" width="26" height="5" rx="2.5" fill="#c98a4b" stroke="#7c4a22" stroke-width="1.6"/><rect x="6" y="13" width="20" height="5" rx="2.5" fill="#c98a4b" stroke="#7c4a22" stroke-width="1.6"/><circle cx="26" cy="21.5" r="1.6" fill="#f0d9a8"/><circle cx="26" cy="15.5" r="1.6" fill="#f0d9a8"/><path d="M3 27 C8 21 22 21 29 27 Z" fill="#ffd23f" stroke="#b97f10" stroke-width="1.5" stroke-linejoin="round"/><g stroke="#9aa6b5" stroke-width="1.4" stroke-linecap="round"><path d="M11 26 L11 23 M15.5 25.4 L15.5 22.4 M20 25.4 L20 22.4 M24.5 26 L24.5 23"/></g></svg>',
+  library:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="14" width="22" height="15" rx="1.5" fill="#ece4d6" stroke="#8d857c" stroke-width="1.6"/><path d="M3 15 L16 7 L29 15 Z" fill="#4b8df5" stroke="#1f4fa8" stroke-width="1.6" stroke-linejoin="round"/><g fill="#ffffff" stroke="#8d857c" stroke-width="1.2"><rect x="8" y="17" width="3" height="12"/><rect x="13.5" y="17" width="3" height="12"/><rect x="19" y="17" width="3" height="12"/><rect x="24" y="17" width="2.4" height="12"/></g><circle cx="16" cy="11" r="2.2" fill="#ffd23f" stroke="#b97f10" stroke-width="1"/></svg>',
+  mine:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 27 L8 13 L18 9 L28 16 L29 27 Z" fill="#a79d8c" stroke="#6a6258" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 27 C13 21 17 17 22 18 L22 27 Z" fill="#2d2b3a" stroke="#16151f" stroke-width="1.2"/><path d="M6 27 L10 17 M12 27 L15 20" stroke="#7c4a22" stroke-width="1.8"/><path d="M16 4 L20 8 L17 14 L12 11 Z" fill="#ffd23f" stroke="#b97f10" stroke-width="1.4"/><path d="M24 6 L26.5 9 L24.5 12.5 L22 9.5 Z" fill="#ffe27a" stroke="#b97f10" stroke-width="1.2"/></svg>',
+  lab:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 4 H21 V12 L28 27 H4 L11 12 Z" fill="#e8f7ff" stroke="#3b6c95" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 20 H24.5 L28 27 H4 Z" fill="#8be9ff" stroke="#2aa9d6" stroke-width="1.2"/><circle cx="13" cy="23" r="1.6" fill="#ffffff"/><circle cx="19" cy="24.5" r="1.1" fill="#ffffff"/><circle cx="18" cy="17" r="1.8" fill="#ffd23f" stroke="#b97f10" stroke-width="0.8"/><rect x="10" y="3" width="12" height="2.6" rx="1.3" fill="#9fb0c4"/></svg>',
+  workshop:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="14" width="22" height="15" rx="1.5" fill="#fff3df" stroke="#9a8d78" stroke-width="1.6"/><path d="M3 15 L16 5 L29 15 Z" fill="#ff9d3b" stroke="#a0521a" stroke-width="1.6" stroke-linejoin="round"/><rect x="20" y="4" width="4" height="7" fill="#a79d8c" stroke="#6a6258" stroke-width="1.2"/><rect x="13" y="19" width="7" height="10" rx="1" fill="#a9682f" stroke="#7c4a22" stroke-width="1.2"/><path d="M16.5 19 V29" stroke="#7c4a22" stroke-width="1.4"/><circle cx="16.5" cy="13" r="3" fill="#ffd23f" stroke="#b97f10" stroke-width="1.4"/><circle cx="16.5" cy="13" r="1.1" fill="#a9682f"/><rect x="7" y="19" width="4" height="4" fill="#ffe27a" stroke="#b97f10" stroke-width="1"/></svg>',
+  watchtower:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3 L8 29 H24 L21 3 Z" fill="#f6e7cf" stroke="#9a8d78" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.5 11 H21.5 M9 19 H23" stroke="#cfc7b8" stroke-width="1.2"/><path d="M9 3 L16 -1 L23 3 Z" fill="url(#t)"/><path d="M8 4 L16 0 L24 4 L23 6 L9 6 Z" fill="#4b8df5" stroke="#1f4fa8" stroke-width="1.4" stroke-linejoin="round"/><rect x="14.5" y="14" width="3" height="4" fill="#ffe27a" stroke="#b97f10" stroke-width="1"/><path d="M16 1 V7" stroke="#7c4a22" stroke-width="1.4"/></svg>',
+  academy:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="15" width="22" height="14" rx="1.5" fill="#fff3df" stroke="#9a8d78" stroke-width="1.6"/><path d="M3 16 L16 7 L29 16 Z" fill="#2ec4b6" stroke="#157a71" stroke-width="1.6" stroke-linejoin="round"/><rect x="13" y="3" width="6" height="6" rx="1.2" fill="#f6e7cf" stroke="#9a8d78" stroke-width="1.2"/><circle cx="16" cy="6" r="1.5" fill="#ffd23f" stroke="#b97f10" stroke-width="0.8"/><path d="M16 3 V0.5" stroke="#7c4a22" stroke-width="1.2"/><rect x="13.5" y="21" width="5" height="8" rx="1" fill="#7c4a22"/><rect x="7.5" y="19" width="4" height="5" fill="#ffe27a" stroke="#b97f10" stroke-width="1"/><rect x="21" y="19" width="4" height="5" fill="#ffe27a" stroke="#b97f10" stroke-width="1"/></svg>',
+  observatory:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="20" width="22" height="9" rx="2" fill="#ece4d6" stroke="#8d857c" stroke-width="1.6"/><path d="M7 20 A9 9 0 0 1 25 20 Z" fill="#f6e7cf" stroke="#8d857c" stroke-width="1.6"/><rect x="13.5" y="24" width="5" height="5" rx="1" fill="#7c4a22"/><g transform="rotate(-32 16 16)"><rect x="15" y="1" width="6" height="16" rx="2.5" fill="#ffd23f" stroke="#b97f10" stroke-width="1.5"/><rect x="17" y="-1" width="2" height="4" rx="1" fill="#4b8df5"/></g><circle cx="16" cy="15" r="2.2" fill="#4b8df5" stroke="#1f4fa8" stroke-width="1.2"/></svg>',
+  castle:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="14" width="22" height="15" rx="1.5" fill="#fff3df" stroke="#9a8d78" stroke-width="1.6"/><g fill="#fff3df" stroke="#9a8d78" stroke-width="1.4"><rect x="3" y="10" width="7" height="19"/><rect x="22" y="10" width="7" height="19"/><rect x="12" y="9" width="8" height="20"/></g><path d="M2 10 L6.5 3 L11 10 Z" fill="#4b8df5" stroke="#1f4fa8" stroke-width="1.4" stroke-linejoin="round"/><path d="M21 10 L25.5 3 L30 10 Z" fill="#ef5a45" stroke="#9a2a20" stroke-width="1.4" stroke-linejoin="round"/><path d="M11.5 9 L16 1 L20.5 9 Z" fill="#ef5a45" stroke="#9a2a20" stroke-width="1.4" stroke-linejoin="round"/><path d="M16 1 V-2" stroke="#7c4a22" stroke-width="1.4"/><rect x="14" y="21" width="4" height="8" rx="1" fill="#7c4a22"/><rect x="5" y="17" width="3" height="4" fill="#ffe27a" stroke="#b97f10" stroke-width="0.8"/><rect x="24" y="17" width="3" height="4" fill="#ffe27a" stroke="#b97f10" stroke-width="0.8"/></svg>',
+};
+
+/** Small picture for each placeable decoration. */
+const DECOR_ICONS: Record<DecorId, string> = {
+  tree:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="14" y="20" width="4" height="10" rx="1.6" fill="#8a5a33" stroke="#5f3c1f" stroke-width="1.2"/><circle cx="16" cy="12" r="8" fill="#58c23c" stroke="#2f7d2a" stroke-width="1.5"/><circle cx="11" cy="15" r="4.4" fill="#83de5b" stroke="#3f9e3a" stroke-width="1.2"/><circle cx="21" cy="16" r="3.8" fill="#3f9e3a" stroke="#2f7d2a" stroke-width="1.2"/></svg>',
+  lamp:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="27" width="10" height="3" rx="1.5" fill="#cfc7b8" stroke="#77706a" stroke-width="1.2"/><rect x="14.6" y="10" width="2.8" height="18" fill="#7c4a22"/><rect x="10.5" y="7" width="11" height="3" rx="1.2" fill="#7c4a22"/><rect x="11.5" y="10" width="9" height="9" rx="2" fill="#ffe38a" stroke="#b97f10" stroke-width="1.4"/><path d="M12 17 H20" stroke="#b97f10" stroke-width="1"/><circle cx="16" cy="14" r="2.1" fill="#fff7c7"/><path d="M9 7 L16 1.5 L23 7 Z" fill="#7c4a22"/></svg>',
+  bench:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="10" width="24" height="4" rx="1.6" fill="#a9682f" stroke="#7c4a22" stroke-width="1.4"/><rect x="4" y="15" width="24" height="4" rx="1.6" fill="#c98a4b" stroke="#7c4a22" stroke-width="1.4"/><rect x="4" y="20" width="24" height="4.5" rx="1.8" fill="#c98a4b" stroke="#7c4a22" stroke-width="1.4"/><rect x="7" y="24" width="3.4" height="6" fill="#7c4a22"/><rect x="21.6" y="24" width="3.4" height="6" fill="#7c4a22"/><path d="M8 14 V28 M24 14 V28" stroke="#7c4a22" stroke-width="2.4"/></svg>',
+  flowerbed:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="24" rx="13" ry="5.5" fill="#ece4d6" stroke="#8d857c" stroke-width="1.6"/><ellipse cx="16" cy="23" rx="10" ry="3.8" fill="#7a5236"/><g stroke="#2f8f3a" stroke-width="1.8" stroke-linecap="round"><path d="M9 22 V17 M16 23 V12 M23 22 V16"/></g><circle cx="9" cy="15" r="3.2" fill="#ff93b6" stroke="#c9567c" stroke-width="1.2"/><circle cx="16" cy="10" r="3.8" fill="#ffd23f" stroke="#b97f10" stroke-width="1.2"/><circle cx="23" cy="14" r="3.2" fill="#a57cf0" stroke="#6a45b3" stroke-width="1.2"/><circle cx="16" cy="10" r="1.3" fill="#ff9d3b"/></svg>',
+};
+
+/** Inline SVG picture of one decoration item. */
+export function decorIconSvg(id: DecorId): string {
+  return DECOR_ICONS[id];
+}
+
+/** Inline SVG icon markup for a resource or XP. */
+export function iconSvg(kind: IconKind): string {
+  return ICONS[kind];
+}
+
+/** A span element that holds one icon. */
+export function iconSpan(kind: IconKind, className = 'res-icon'): HTMLSpanElement {
+  const span = document.createElement('span');
+  span.className = className;
+  span.innerHTML = ICONS[kind];
+  return span;
+}
+
+/** Inline SVG picture of one building. */
+export function buildingIconSvg(id: BuildingId): string {
+  return BUILDING_ICONS[id];
+}
+
+/** Large cartoon icons used by the HUD buttons and the feature panels. */
+export type HudIconKind =
+  | 'game'
+  | 'lessons'
+  | 'league'
+  | 'friends'
+  | 'club'
+  | 'daily'
+  | 'quest'
+  | 'study'
+  | 'build'
+  | 'gear';
+
+const HUD_ICONS: Record<HudIconKind, string> = {
+  game:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 16h22c6 0 10 7 10 14 0 5-3 8-7 8-3 0-5-2-7-5H17c-2 3-4 5-7 5-4 0-7-3-7-8 0-7 4-14 10-14z" fill="#fff6df" stroke="#14572a" stroke-width="2.8" stroke-linejoin="round"/><path d="M16 22v8M12 26h8" stroke="#ef5a45" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="24" r="2.7" fill="#ffc531" stroke="#b97f10" stroke-width="1.3"/><circle cx="37.5" cy="29" r="2.7" fill="#4b93f2" stroke="#1f4fa8" stroke-width="1.3"/><path d="M27 31c0-1.7 1.5-3 3-3" fill="none" stroke="#c9b78f" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  lessons:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 15C19 10 11 9 6 11v24c5-2 13-1 18 4 5-5 13-6 18-4V11c-5-2-13-1-18 4z" fill="#ffffff" stroke="#0b5d7a" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 15v24" stroke="#0b5d7a" stroke-width="2.4"/><path d="M10 18c4-1 8 0 10 2M10 24c4-1 8 0 10 2M10 30c4-1 8 0 10 2" fill="none" stroke="#7cc6e3" stroke-width="1.8" stroke-linecap="round"/><path d="M38 18c-4-1-8 0-10 2M38 24c-4-1-8 0-10 2" fill="none" stroke="#7cc6e3" stroke-width="1.8" stroke-linecap="round"/><path d="M33 6l2.2 4 4.5.7-3.3 3.1.8 4.4-4.2-2.1-4.2 2.1.8-4.4-3.3-3.1 4.5-.7z" fill="#ffd23f" stroke="#b97f10" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+  league:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8h20v10c0 8-4 13-10 15-6-2-10-7-10-15z" fill="#ffd94a" stroke="#8a5600" stroke-width="2.8" stroke-linejoin="round"/><path d="M14 11H8c0 7 2 11 7 12M34 11h6c0 7-2 11-7 12" fill="none" stroke="#8a5600" stroke-width="2.8" stroke-linecap="round"/><path d="M24 34v6" stroke="#8a5600" stroke-width="3.2"/><rect x="15" y="39" width="18" height="5" rx="2" fill="#c98a4b" stroke="#5c3414" stroke-width="2"/><path d="M24 13l2.4 4.6 5 .8-3.6 3.5.8 5-4.6-2.4-4.6 2.4.8-5-3.6-3.5 5-.8z" fill="#fff6c2" stroke="#b97f10" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  friends:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="33" cy="17" r="7" fill="#ffd9b0" stroke="#7a4319" stroke-width="2.4"/><path d="M26 16c1-5 5-7 8-7 4 0 7 3 7 7-3-2-5-3-8-3s-5 1-7 3z" fill="#7a4a2a" stroke="#4a2a14" stroke-width="1.6"/><path d="M25 40c0-6 4-10 9-10s9 4 9 10z" fill="#4b93f2" stroke="#1f4fa8" stroke-width="2.4" stroke-linejoin="round"/><circle cx="18" cy="20" r="8" fill="#ffe3bf" stroke="#7a4319" stroke-width="2.4"/><path d="M10 19c1-6 5-9 9-9 5 0 8 3 9 8-3-2-6-3-9-3-4 0-6 1-9 4z" fill="#ef5a45" stroke="#9a2a20" stroke-width="1.6"/><circle cx="15" cy="21" r="1.2" fill="#22314f"/><circle cx="21.5" cy="21" r="1.2" fill="#22314f"/><path d="M15.5 24.5c1.7 1.5 3.7 1.5 5.2 0" fill="none" stroke="#22314f" stroke-width="1.6" stroke-linecap="round"/><path d="M7 42c0-7 5-11 11-11s11 4 11 11z" fill="#ff9a3c" stroke="#a0521a" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+  club:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l15 5v12c0 10-6 17-15 21-9-4-15-11-15-21V10z" fill="#fff5df" stroke="#7a1d16" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 5l15 5v12c0 10-6 17-15 21z" fill="#4b93f2" opacity=".16"/><path d="M24 12l3.6 7.2 8 1.2-5.8 5.6 1.4 8-7.2-3.8-7.2 3.8 1.4-8-5.8-5.6 8-1.2z" fill="#ffd23f" stroke="#a86a00" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  daily:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="11" width="34" height="31" rx="5" fill="#ffffff" stroke="#8a5600" stroke-width="2.8"/><path d="M7 16a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v6H7z" fill="#ef5a45" stroke="#9a2a20" stroke-width="2.4"/><path d="M16 7v9M32 7v9" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><path d="M16 7v9M32 7v9" stroke="#8a5600" stroke-width="1.8" stroke-linecap="round"/><path d="M15 29l6 6 12-12" fill="none" stroke="#2fa84f" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  quest:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 10c0-2 2-4 4-4h20c2 0 4 2 4 4v28c0 2-2 4-4 4H15c-2 0-4-2-4-4z" fill="#fff3cf" stroke="#6a4a1a" stroke-width="2.6"/><path d="M7 9c0-2 2-3 4-3h4v8h-4c-2 0-4-1-4-3zM37 39c0 2-2 3-4 3h-4v-8h4c2 0 4 1 4 3z" fill="#ffd98a" stroke="#6a4a1a" stroke-width="2.2"/><path d="M17 15h14M17 21h14M17 27h9" stroke="#c9a25c" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="34" r="6" fill="#ef5a45" stroke="#9a2a20" stroke-width="2"/><path d="M34 31v4M34 37.2v.3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  study:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12c6-3 12-2 17 2v26c-5-4-11-5-17-2z" fill="#ffffff" stroke="#8a3a0a" stroke-width="2.8" stroke-linejoin="round"/><path d="M42 12c-6-3-12-2-17 2v26c5-4 11-5 17-2z" fill="#ffffff" stroke="#8a3a0a" stroke-width="2.8" stroke-linejoin="round"/><path d="M23 14v26" stroke="#8a3a0a" stroke-width="2.2"/><path d="M10 19c3-1 6 0 9 2M10 25c3-1 6 0 9 2M38 19c-3-1-6 0-9 2M38 25c-3-1-6 0-9 2" fill="none" stroke="#ffb26b" stroke-width="1.8" stroke-linecap="round"/><path d="M31 4l2 4 4.4.7-3.2 3.1.7 4.4-3.9-2-3.9 2 .7-4.4-3.2-3.1 4.4-.7z" fill="#ffe066" stroke="#b97f10" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  build:
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-38 24 24)"><rect x="21.2" y="12" width="5.6" height="32" rx="2.8" fill="#d59557" stroke="#5c3414" stroke-width="2.2"/><path d="M23.4 19v16" stroke="#f5c591" stroke-width="1.4" stroke-linecap="round" opacity=".85"/><path d="M21.2 35.5h5.6M21.2 39.2h5.6" stroke="#8a5122" stroke-width="1.4" opacity=".8"/><path d="M8 6h32a4 4 0 0 1 4 4v10H4V10a4 4 0 0 1 4-4z" fill="#dbe7f6" stroke="#31486b" stroke-width="2.6" stroke-linejoin="round"/><path d="M4 17.5h40v2.5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#b3c7e2" opacity=".85"/><path d="M9 9.5h30" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M35.5 10v6" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></g><path d="M42.5 5l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#fff7c2" stroke="#c98f14" stroke-width=".8" stroke-linejoin="round"/></svg>',
+  gear:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9"/></svg>',
+};
+
+/** Inline SVG icon for one HUD button or feature panel. */
+export function hudIconSvg(kind: HudIconKind): string {
+  return HUD_ICONS[kind];
+}
+
+/** Large illustrated resource holders for the HUD (coins vessel, log stack, rock pile, crystals). */
+const RESOURCE_ART: Record<ResourceKey, string> = {
+  coins:
+    '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hudCoinFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b5"/><stop offset=".46" stop-color="#ffd84a"/><stop offset="1" stop-color="#f2a91a"/></linearGradient><linearGradient id="hudCoinSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7860c"/><stop offset="1" stop-color="#a86305"/></linearGradient></defs><ellipse cx="32" cy="56.5" rx="22" ry="4.6" fill="#0a1e44" opacity=".28"/><ellipse cx="32" cy="48.2" rx="21" ry="9" fill="url(#hudCoinSide)" stroke="#8a5200" stroke-width="2.2"/><ellipse cx="32" cy="44.4" rx="21" ry="9" fill="url(#hudCoinFace)" stroke="#8a5200" stroke-width="2.2"/><ellipse cx="32" cy="44.4" rx="15.2" ry="6.1" fill="none" stroke="#e0a01a" stroke-width="1.6"/><ellipse cx="32" cy="39.2" rx="21" ry="9" fill="url(#hudCoinSide)" stroke="#8a5200" stroke-width="2.2"/><ellipse cx="32" cy="35.4" rx="21" ry="9" fill="url(#hudCoinFace)" stroke="#8a5200" stroke-width="2.2"/><ellipse cx="32" cy="35.4" rx="15.2" ry="6.1" fill="none" stroke="#e0a01a" stroke-width="1.6"/><ellipse cx="32" cy="30.2" rx="21" ry="9" fill="url(#hudCoinSide)" stroke="#8a5200" stroke-width="2.2"/><ellipse cx="32" cy="26.4" rx="21" ry="9" fill="url(#hudCoinFace)" stroke="#8a5200" stroke-width="2.2"/><ellipse cx="32" cy="26.4" rx="15.2" ry="6.1" fill="none" stroke="#e0a01a" stroke-width="1.6"/><path d="M32 20.6l1.7 3.5 3.9.6-2.8 2.7.7 3.9-3.5-1.9-3.5 1.9.7-3.9-2.8-2.7 3.9-.6z" fill="#d0900f" opacity=".82"/><path d="M14.5 42.2Q19 38.2 27 37.6M14.5 33.2Q19 29.2 27 28.6M14.5 24.2Q19 20.2 27 19.6" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity=".7"/><path d="M52 6.5l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#fff9c9" stroke="#d99a14" stroke-width=".9" stroke-linejoin="round"/></svg>',
+  wood:
+    '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="woodBark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d99a5b"/><stop offset=".5" stop-color="#b37237"/><stop offset="1" stop-color="#8a5122"/></linearGradient><linearGradient id="woodEnd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9bf"/><stop offset="1" stop-color="#e2b476"/></linearGradient></defs><ellipse cx="30" cy="57" rx="22" ry="4.5" fill="#000" opacity=".22"/><rect x="12" y="13" width="40" height="14" rx="7" fill="url(#woodBark)" stroke="#5c3414" stroke-width="2.4"/><path d="M18 18h18M16 22h22" stroke="#7d4a20" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><ellipse cx="50" cy="20" rx="6.5" ry="7" fill="url(#woodEnd)" stroke="#5c3414" stroke-width="2.4"/><ellipse cx="50" cy="20" rx="3.6" ry="3.9" fill="none" stroke="#c08a4c" stroke-width="1.4"/><ellipse cx="50" cy="20" rx="1.2" ry="1.3" fill="#a06f38"/><rect x="8" y="27" width="44" height="14" rx="7" fill="url(#woodBark)" stroke="#5c3414" stroke-width="2.4"/><path d="M14 32h20M12 36h24" stroke="#7d4a20" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><ellipse cx="50" cy="34" rx="6.5" ry="7" fill="url(#woodEnd)" stroke="#5c3414" stroke-width="2.4"/><ellipse cx="50" cy="34" rx="3.6" ry="3.9" fill="none" stroke="#c08a4c" stroke-width="1.4"/><ellipse cx="50" cy="34" rx="1.2" ry="1.3" fill="#a06f38"/><rect x="5" y="41" width="44" height="14" rx="7" fill="url(#woodBark)" stroke="#5c3414" stroke-width="2.4"/><path d="M11 46h20M9 50h24" stroke="#7d4a20" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><ellipse cx="47" cy="48" rx="6.5" ry="7" fill="url(#woodEnd)" stroke="#5c3414" stroke-width="2.4"/><ellipse cx="47" cy="48" rx="3.6" ry="3.9" fill="none" stroke="#c08a4c" stroke-width="1.4"/><ellipse cx="47" cy="48" rx="1.2" ry="1.3" fill="#a06f38"/><path d="M12 12c1-4 5-5 8-4-2 4-5 5-8 4z" fill="#77cf57" stroke="#2f7d2a" stroke-width="1.4"/><path d="M11 14C9 9 11 6 14 4c2 4 1 7-3 10z" fill="#9be36f" stroke="#2f7d2a" stroke-width="1.4"/></svg>',
+  stone:
+    '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="stoneA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f8"/><stop offset=".5" stop-color="#bcc6d6"/><stop offset="1" stop-color="#8895aa"/></linearGradient><linearGradient id="stoneB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dbe3ef"/><stop offset=".5" stop-color="#a8b4c8"/><stop offset="1" stop-color="#77869e"/></linearGradient></defs><ellipse cx="32" cy="57" rx="25" ry="5" fill="#000" opacity=".22"/><path d="M22 30L24 17L35 11L47 17L48 29L36 35Z" fill="url(#stoneA)" stroke="#46536a" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 17L35 11L39 21L29 25Z" fill="#fff" opacity=".45"/><path d="M39 21L47 17L48 29L40 32Z" fill="#33405a" opacity=".18"/><path d="M7 51L8 36L19 27L32 31L35 44L27 54L13 55Z" fill="url(#stoneB)" stroke="#46536a" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 36L19 27L24 36L15 43Z" fill="#fff" opacity=".4"/><path d="M24 36L32 31L35 44L27 52Z" fill="#33405a" opacity=".16"/><path d="M33 54L35 38L46 32L57 39L58 51L48 56Z" fill="url(#stoneA)" stroke="#46536a" stroke-width="2.4" stroke-linejoin="round"/><path d="M35 38L46 32L49 42L40 46Z" fill="#fff" opacity=".45"/><path d="M49 42L57 39L58 51L48 54Z" fill="#33405a" opacity=".16"/><path d="M16 46l4 3-2 4M44 47l4-2 3 3" fill="none" stroke="#5a6780" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="28" cy="56" rx="4" ry="2.2" fill="#a8b3c5" stroke="#46536a" stroke-width="1.4"/></svg>',
+  gems:
+    '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gemCyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6fdff"/><stop offset=".45" stop-color="#4fe0ff"/><stop offset="1" stop-color="#0d8ee6"/></linearGradient><linearGradient id="gemViolet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dcff"/><stop offset=".5" stop-color="#b77bff"/><stop offset="1" stop-color="#6d36cc"/></linearGradient><linearGradient id="gemPink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0f4"/><stop offset=".5" stop-color="#ff82c8"/><stop offset="1" stop-color="#c93e95"/></linearGradient><radialGradient id="gemGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9af4ff" stop-opacity=".9"/><stop offset="1" stop-color="#9af4ff" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#gemGlow)" opacity=".7"/><path d="M12 48L8 34L17 24L26 34L23 48Z" fill="url(#gemViolet)" stroke="#3e2a86" stroke-width="2.2" stroke-linejoin="round"/><path d="M17 24L26 34L20 36Z" fill="#fff" opacity=".45"/><path d="M46 48L44 36L52 26L59 36L57 48Z" fill="url(#gemPink)" stroke="#8a2c63" stroke-width="2.2" stroke-linejoin="round"/><path d="M52 26L59 36L53 38Z" fill="#fff" opacity=".45"/><path d="M32 6L46 24L42 51L32 58L22 51L18 24Z" fill="url(#gemCyan)" stroke="#0b5c9e" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 6L46 24L32 31Z" fill="#e9feff" opacity=".7"/><path d="M32 6L18 24L32 31Z" fill="#fff" opacity=".45"/><path d="M32 31L46 24L42 51L32 58Z" fill="#0a6fc0" opacity=".28"/><path d="M32 31L18 24L22 51L32 58Z" fill="#fff" opacity=".16"/><path d="M32 6V31M32 31V58M18 24H46" fill="none" stroke="#d9fdff" stroke-width="1.3" opacity=".6"/><path d="M9 12l1.6 3.6L14 17l-3.4 1.4L9 22l-1.6-3.6L4 17l3.4-1.4z" fill="#fff"/><path d="M52 8l1.3 3 3 1.3-3 1.3L52 16.6l-1.3-3-3-1.3 3-1.3z" fill="#fff" opacity=".9"/><circle cx="46" cy="14" r="1.6" fill="#fff" opacity=".9"/><circle cx="20" cy="9" r="1.2" fill="#fff" opacity=".8"/></svg>',
+};
+
+/** Inline SVG illustration for one resource holder in the HUD. */
+export function resourceArtSvg(key: ResourceKey): string {
+  return RESOURCE_ART[key];
+}

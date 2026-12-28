@@ -1,0 +1,23 @@
+{
+  "name": "study-island-3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Study Island 3D prototype: a stylized low-poly floating island study game (Three.js / WebGL).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

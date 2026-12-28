@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Island — Learn, Earn, Build</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <svg id="scene" viewBox="0 0 1280 720" aria-label="Castle island scene">
+    <defs>
+      <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5ed0fa"/>
+        <stop offset=".5" stop-color="#27a6ee"/>
+        <stop offset="1" stop-color="#1488d6"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="50%" cy="35%" r="62%">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".3"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="grassGrad" cx="50%" cy="40%" r="65%">
+        <stop offset="0" stop-color="#8be46b"/>
+        <stop offset="1" stop-color="#6fd257"/>
+      </radialGradient>
+      <linearGradient id="sandGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffeec2"/>
+        <stop offset="1" stop-color="#f7d596"/>
+      </linearGradient>
+    </defs>
+    <rect width="1280" height="720" fill="url(#seaGrad)"/>
+    <rect width="1280" height="720" fill="url(#glow)"/>
+    <g id="sea-decor"></g>
+    <ellipse cx="640" cy="372" rx="470" ry="302" fill="none" stroke="#ffffff" stroke-opacity=".26" stroke-width="9"/>
+    <ellipse cx="640" cy="372" rx="492" ry="318" fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="5"/>
+    <g id="island" transform="translate(640 366) scale(1.06) translate(-450 -300)">
+      <g id="island-base">
+        <ellipse cx="450" cy="308" rx="402" ry="238" fill="#e5b56a"/>
+        <ellipse cx="450" cy="300" rx="400" ry="236" fill="url(#sandGrad)"/>
+        <ellipse cx="450" cy="297" rx="352" ry="202" fill="#5cc247"/>
+        <ellipse cx="450" cy="294" rx="348" ry="198" fill="url(#grassGrad)"/>
+        <ellipse cx="356" cy="246" rx="92" ry="34" fill="#a6ec83" opacity=".35"/>
+        <ellipse cx="606" cy="340" rx="80" ry="30" fill="#a6ec83" opacity=".28"/>
+        <ellipse cx="300" cy="420" rx="66" ry="24" fill="#a6ec83" opacity=".22"/>
+      </g>
+      <g id="decor"></g>
+      <g id="paths" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M450 550 L450 356" stroke="#d8bd87" stroke-width="36"/>
+        <path d="M450 372 C400 360 330 372 276 398" stroke="#d8bd87" stroke-width="32"/>
+        <path d="M450 372 C520 364 580 382 642 406" stroke="#d8bd87" stroke-width="32"/>
+        <path d="M450 358 L450 272" stroke="#d8bd87" stroke-width="32"/>
+        <path d="M450 550 L450 356" stroke="#f5e4bf" stroke-width="28"/>
+        <path d="M450 372 C400 360 330 372 276 398" stroke="#f5e4bf" stroke-width="24"/>
+        <path d="M450 372 C520 364 580 382 642 406" stroke="#f5e4bf" stroke-width="24"/>
+        <path d="M450 358 L450 272" stroke="#f5e4bf" stroke-width="24"/>
+      </g>
+      <g id="structures"></g>
+    </g>
+  </svg>
+
+  <!-- Top left: level -->
+  <div class="hud level-card">
+    <div class="lvl-top"><span class="lvl-label">Level</span><span class="lvl-num" id="levelNum">1</span></div>
+    <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+    <div class="xp-text" id="xpText">0 / 60 XP</div>
+  </div>
+
+  <!-- Left column -->
+  <button class="hud league-btn" id="leagueBtn" title="Study League"><span class="btn-emoji">🏆</span><span>League</span></button>
+
+  <div class="hud side-panel">
+    <div class="mood" id="moodFace">😊</div>
+    <div class="dotted"></div>
+    <div class="dots">• • •</div>
+    <div class="dotted"></div>
+    <button class="panel-row" id="gameBtn"><span class="row-icon" style="background:#ff6b6b">🎮</span><span>Game</span></button>
+    <button class="panel-row" id="lessonBtn"><span class="row-icon" style="background:#4d9df7">📖</span><span>Lesson</span></button>
+  </div>
+
+  <div class="hud start-wrap">
+    <button class="btn-start" id="startBtn"><span class="start-play">▶</span>Start</button>
+    <button class="btn-quest" id="questBtn"><span>📜</span><span>Quest</span><span class="badge hidden" id="questBadge">0</span></button>
+  </div>
+
+  <!-- Right: resources -->
+  <div class="resources">
+    <div class="res res-coins"><span class="res-ico">🪙</span><span class="res-val" id="resCoins">0</span></div>
+    <div class="res res-wood"><span class="res-ico">🪵</span><span class="res-val" id="resWood">0</span></div>
+    <div class="res res-stone"><span class="res-ico">🪨</span><span class="res-val" id="resStone">0</span></div>
+    <div class="res res-gems"><span class="res-ico">💎</span><span class="res-val" id="resGems">0</span></div>
+  </div>
+
+  <div class="hud right-btns">
+    <button class="btn btn-green" id="dailyBtn"><span>✅</span><span>Daily</span><span class="dot hidden" id="dailyDot"></span></button>
+    <button class="btn btn-blue" id="guideBtn"><span>❓</span><span>Guide</span></button>
+  </div>
+
+  <div class="hud build-wrap">
+    <div class="build-badge" id="buildBadge">4/14</div>
+    <button class="btn-build" id="buildBtn"><span class="hammer">🔨</span><span>Build</span></button>
+  </div>
+
+  <!-- Modal -->
+  <div class="overlay" id="overlay" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div id="toasts"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

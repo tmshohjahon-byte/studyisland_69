@@ -1,0 +1,135 @@
+.transfer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.transfer-grid .card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.transfer-grid .card .next-actions {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.file-label {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.steps li {
+  padding-left: 2px;
+  margin-bottom: 5px;
+}
+
+.confirm-box {
+  margin-top: 13px;
+  padding: 13px;
+  border: 1px solid #efdfb4;
+  border-radius: 13px;
+  background: #fffaf0;
+}
+
+.confirm-text {
+  margin: 0 0 10px;
+  color: #75520b;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.confirm-box .next-actions {
+  flex-wrap: wrap;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.confirm-note {
+  margin: 0 0 10px;
+  color: #75520b;
+  font-size: 11px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.import-preview {
+  margin: 0 0 11px;
+  padding: 10px 12px;
+  color: var(--ink);
+  border: 1px solid #e4ebf3;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.import-preview-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.import-preview ul,
+.import-summary ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.import-detail-list {
+  color: var(--ink-soft);
+}
+
+.import-summary {
+  margin-top: 13px;
+  padding: 13px;
+  color: #225a34;
+  border: 1px solid #cfe3d5;
+  border-radius: 13px;
+  background: var(--green-soft);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.import-summary-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.import-summary-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.import-summary .import-detail-list {
+  color: #4e5d52;
+}
+
+@media (max-width: 980px) {
+  .transfer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .transfer-grid .card {
+    padding: 15px;
+  }
+
+  .file-label {
+    width: 100%;
+  }
+}
