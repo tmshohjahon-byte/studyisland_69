@@ -216,24 +216,19 @@
   white-space: nowrap;
 }
 
-.subject-pill.subject-math,
-.subject-math .subject-badge {
+.subject-pill.subject-vocabulary,
+.subject-vocabulary .subject-badge {
+  background: #de7a1b;
+}
+
+.subject-pill.subject-grammar,
+.subject-grammar .subject-badge {
   background: #3f7fe6;
 }
 
-.subject-pill.subject-physics,
-.subject-physics .subject-badge {
-  background: #7a52db;
-}
-
-.subject-pill.subject-computer-science,
-.subject-computer-science .subject-badge {
+.subject-pill.subject-reading,
+.subject-reading .subject-badge {
   background: #169c8e;
-}
-
-.subject-pill.subject-english,
-.subject-english .subject-badge {
-  background: #de7a1b;
 }
 
 /* ---------- Learn overview: subjects and topics ---------- */
@@ -246,7 +241,7 @@
 
 .learning-subjects {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 9px;
 }
 
@@ -1135,6 +1130,146 @@
   align-self: flex-start;
 }
 
+/* ---------- Published English tests ---------- */
+
+.learning-tests {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.learning-tests-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 9px;
+  padding: 11px 12px;
+  background: #ffffff;
+  border: 2px solid #dbe7fb;
+  border-radius: 16px;
+}
+
+.learning-tests-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 160px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #34528f;
+}
+
+.learning-tests-select,
+.learning-tests-input {
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 2px solid #c9ddfb;
+  border-radius: 11px;
+  background: #f8fbff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.learning-tests-message {
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1.5px solid #c9ddfb;
+  background: #eef4fd;
+  color: #34528f;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.learning-tests-message.bad {
+  border-color: #f0c1b8;
+  background: #fff1ee;
+  color: #963a32;
+}
+
+.learning-tests-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.learning-test-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 12px 13px;
+  background: #ffffff;
+  border: 2.5px solid #d9e6fb;
+  border-radius: 17px;
+  box-shadow: 0 3px 0 #dbe6f8;
+}
+
+.learning-test-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.learning-test-meta {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2b5fc0;
+}
+
+.learning-test-desc,
+.learning-test-instructions {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.learning-test-instructions {
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: #f2f7ff;
+  color: #34528f;
+}
+
+.learning-tests-runner .learning-choice.selected {
+  border-color: #3f7fe6;
+  background: #e9f3ff;
+}
+
+.learning-tests-result {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.learning-test-result-question {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.learning-test-result-question .learning-result-mark {
+  align-self: flex-start;
+}
+
+.learning-test-review {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.learning-test-back {
+  align-self: flex-start;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 700px) {
@@ -1455,3 +1590,37 @@
     padding: 6px 14px 8px;
   }
 }
+
+/* Student sign-in for the Tests tab. */
+.learning-tests-auth {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.learning-tests-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.learning-tests-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid #d7e5da;
+  border-radius: 12px;
+  background: #f4fbf6;
+}
+
+.learning-tests-account-name {
+  color: #285b3a;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+

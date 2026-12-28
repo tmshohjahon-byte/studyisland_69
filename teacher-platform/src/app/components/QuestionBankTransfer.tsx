@@ -260,7 +260,7 @@ export function QuestionBankTransfer({
 
       <p className="foot-note" data-testid="bridge-note">
         Local-first bridge: there is no server. This platform and the game share data only by the exported JSON file.
-        There is no sign-in yet; all data stays in this browser.
+        This question bank stays in this browser. Teacher sign-in protects the app; English tests and accounts use the secure backend.
       </p>
     </section>
   );

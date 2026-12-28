@@ -17,6 +17,9 @@ export default defineConfig({
       // shared/questions.json lives one level above the teacher folder
       allow: ['..'],
     },
+    proxy: {
+      '/api': 'http://127.0.0.1:8017',
+    },
   },
   test: {
     include: ['tests/unit/**/*.test.ts', 'tests/integration/**/*.test.ts'],

@@ -92,9 +92,12 @@ Open `teacher-platform` (see [README](../README.md)):
    - **Reset to starter bank** reloads the 57 questions from `shared/questions.json` after a
      confirmation.
 
-The teacher platform is a **local prototype**: there is no server and no sign-in. The bank is saved in
-the browser (`localStorage`, key `study-island-teacher-questions-v1`). If the saved data is broken, the
-app logs a warning, deletes the broken entry and loads the starter bank with a message.
+The question bank and import/export workspace stay local to this browser: the bank is saved in
+`localStorage` under key `study-island-teacher-questions-v1` and is separate from the secure backend
+English tests workspace. The Teacher Panel app requires teacher sign-in; authenticated teacher accounts,
+classes synced for English tests, student logins and server-graded results are handled by the FastAPI
+backend. If the saved question-bank data is broken, the app logs a warning, deletes the broken entry and
+loads the starter bank with a message.
 
 ## Using a teacher file in the 3D game
 

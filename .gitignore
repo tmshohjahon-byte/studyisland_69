@@ -3,3 +3,13 @@ venv/
 __pycache__/
 node_modules/
 .DS_Store
+
+backend/.venv/
+backend/.tools/
+backend/.pgdata/
+backend/.pgrun/
+backend/**/__pycache__/
+dist/
+.backups/
+.cloud-attachments/
+.freebuff/

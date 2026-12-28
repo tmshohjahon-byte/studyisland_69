@@ -1,50 +1,59 @@
 # Study Island Roadmap
 
-This roadmap records the planned work. Only one phase should be developed at a time. Do not treat a planned feature as an existing feature.
+This roadmap records planned work. Only one phase should be developed at a time. Do not treat a planned feature as an existing feature.
 
 ## Current development phase
 
-**Teacher Panel Phase 3: in progress.** **Student game Game Phase 1 (Quest System): complete.**
+**Phase 2 — Codebase Cleanup, Secure Authentication & Cloud-Ready Architecture: complete; waiting for approval.** This phase cleaned verified unused files, implemented Argon2id teacher/student accounts with cookie sessions, CSRF, RBAC and ownership checks, added the Teacher Panel auth gate/student accounts/results panel, gated game Tests behind student sign-in, and prepared environment/migration/deployment documentation. No cloud deployment was performed.
 
-- **Phase 1 — Project Audit, Architecture, and Code Organization: complete.** The two browser apps, shared question data, existing game and teacher features, local saves, and tests were inspected. The project guides describe the current code. The Teacher Panel import/export screen has its own component.
-- **Phase 2 — Visual Design Completion: complete.** The game HUD and Teacher Panel visual design were aligned with the shared design language.
-- **Phase 3.1 — Class Management: complete.** Local class create, edit, delete, details, validation, search-independent dashboard, and dedicated storage (`study-island-teacher-classes-v1`).
-- **Phase 3.2 — Student Management: complete.** Local student create, edit, delete, unique Student ID, profile, class assignment stored on `Student.classId`, and dedicated storage (`study-island-teacher-students-v1`).
-- **Phase 3.3 — Test & Quiz Creation: complete.** Teachers can create, search, filter, edit, preview read-only, and delete draft tests that reference Question Bank questions by ID. Tests store optional description, instructions, assigned class, and time limit in `study-island-teacher-tests-v1`. Missing question references are shown safely, and class links are cleared when a class is deleted or its grade changes. This is local draft authoring only: tests are not delivered to students and there is no grading, results, or analytics.
-- **Phase 3.4 — Question Bank Enhancements: complete.** The Question Bank now has a total count, search (including answer options), topic, type, difficulty, and status filters, clear filters, separate empty-bank and no-results states, and cards that show topic, type, difficulty, answer option count, preview, edit, and delete. Question deletion uses a confirmation dialog that lists how many saved tests use the question and warns it will be missing; tests are never changed. JSON import validates every record, detects duplicate ids and malformed JSON, adds only new questions by default, keeps replace explicit, and shows Imported / Skipped / Errors counts. The existing question model, storage keys, file format, classes, students, tests, and game are unchanged.
-- **Phase 3.5 — Student Test-Taking System: complete.** A local Student tests tab in the Teacher Panel lets a student choose a saved Student record, see published tests for their grade and class, read instructions, take a test with multiple-choice and true/false questions, navigate questions, see a timer for timed tests, submit with a confirmation dialog, and view a basic automatic score. Tests have a Draft / Published lifecycle with validation, edit/delete blocking while published, unpublishing, and submitted-attempt counts. Attempts use the separate versioned key `study-island-student-attempts-v1`, one attempt per student and test, with resume, timer deadline, duplicate submission prevention, and read-only submitted results. This is a local prototype, not secure authentication; the browser timer is not secure enforcement; the game does not share the Teacher Panel's storage origin. No analytics, advanced grading, backend, cloud sync, or game changes were added.
+Earlier completed work:
 
-- **Phase 3.6 — Basic Teacher Results Review: complete.** An eighth Teacher Panel tab, Results, lists submitted student test attempts in a table with Student, Student ID, Class, Test, Subject, Status, Score, Correct, Incorrect, Unanswered, and Submitted At columns. Rows are submitted-only and newest first. Search covers student name, Student ID, test title, and subject; filters cover Class, Subject, Test, and Score range and combine with search, with Clear filters and honest empty states. Clicking a row opens a read-only detail summary with no answer editing, correct-answer reveal, or per-question review; Back keeps the search and filter state. The Dashboard adds a minimal Submitted attempts statistic for submitted attempts only. The work reuses `StudentTestAttempt` and the existing attempts store; no storage key, data model, backend, cloud sync, charts, advanced analytics, export, or game change was added.
+- **Phase 1 — Project Audit, Architecture, and Code Organization: complete.**
+- **Phase 2 (visual design) — Visual Design Completion: complete.**
+- **Teacher Panel Phase 3.1 — Class Management: complete** (local browser prototype).
+- **Teacher Panel Phase 3.2 — Student Management: complete** (local browser prototype).
+- **Teacher Panel Phase 3.3 — Test & Quiz Creation: complete** (local browser prototype).
+- **Teacher Panel Phase 3.4 — Question Bank Enhancements: complete** (local browser prototype).
+- **Teacher Panel Phase 3.5 — Student Test-Taking System: complete** (local browser prototype).
+- **Teacher Panel Phase 3.6 — Basic Teacher Results Review: complete** (local browser prototype).
+- **Game Phase 1 — Quest System: complete.**
+- **Game Phase 2 — Learning System: complete, updated to English-only.**
+- **English-only Learning System (No AI) phase: complete** (16 topics/80 questions, Teacher English tests workspace, deterministic generators, PDF/DOCX/image extraction, local FastAPI + PostgreSQL backend, server grading, mistake review).
 
-- **Game Phase 1 — Quest System: complete (student game, separate approved phase).** The 3D game now has a local, event-driven quest system with a typed model, validation, prerequisites, and the `locked → available → active → completed` lifecycle. Objective types are `interact` (Island Guide), `reach-location` (Old Library and Sunset Deck), and `collect` (three Knowledge Crystals). Four chained starter quests use real world positions, a small explorer avatar walks to clicked ground points, and the HUD gets a live Quest button, Quest Panel, active-only tracker, and brief notifications. Progress saves to the dedicated versioned key `study-island-quests-v1`; this is local browser storage, not cloud sync. XP, coins, the Learning System, Island Building, Friends, Clubs, League, and Daily Rewards were not added. Teacher Panel Phase 3.7 and later work have not started.
+## Phase 2 delivered scope
 
-**Next: wait for approval. Teacher Panel Phase 3.6 and Game Phase 1 (Quest System) are complete. Do not start Teacher Panel Phase 3.7 or any later phase without approval.**
+- Cleanup report at `docs/CODEBASE_CLEANUP_REPORT.md`; removed verified unused placeholder/build artifacts; kept working/required files and lockfiles; no unused dependencies found.
+- Backend modular split and migrations `001_initial_schema.sql` + `002_auth_sessions.sql` with rollback; existing data preserved.
+- Teacher registration/sign-in/sign-out, session persistence, protected dashboard, sign-out, and nine tabs preserved; English workspace adds student account creation and attempt review.
+- Student accounts/logins, game Tests sign-in, assigned-class/published-test access, server submission/results/review; local learning/Quest/HUD/gameplay unchanged.
+- Security: Argon2id, hashed session tokens in HttpOnly cookies, CSRF, server RBAC/ownership, validation, safe errors, rate limits, removed `X-Teacher-Id` and typed student identity, removed old `/api/english/published/*`.
+- Cloud-ready config and docs: `AUTHENTICATION.md`, `ENVIRONMENT.md`, `DATABASE_MIGRATIONS.md`, `DEPLOYMENT.md`, `LOCAL_SETUP.md`, updated README/architecture/structure/development/status.
+- Full backend/unit/typecheck/build/browser regression checks passed; exact counts are in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
-## Phases
+## Future phases (not started; need approval)
 
-| Phase | Name | Scope | Status |
-| --- | --- | --- | --- |
-| 1 | Project Audit & Code Organization | Inspect the game and Teacher Panel, improve needed file boundaries, explain the code, and record the roadmap. | Complete |
-| 2 | Visual Design Completion | Compare the game HUD with its reference and improve the Teacher Panel visual design while keeping one design language. | Complete |
-| 3 | Teacher Panel | Dashboard, student and class management, test and quiz creation, question bank, results, and analytics. | In progress: 3.1, 3.2, 3.3, 3.4, 3.5, and 3.6 complete; later work not started |
-| 4 | Learning System | Subject and topic selection, quizzes, XP and coin rewards, mistake analysis, and learning progress. | Planned; quiz, subjects, rewards, and basic learning counts exist in the game |
-| 5 | Game Features | Quests, friends, clubs, league, daily rewards, and island progression. | In progress: Game Phase 1 Quest System complete; friends, clubs, league, daily rewards, and later game phases not started; some HUD entries are placeholders and island progression already exists |
-| 6 | Backend & Integration | Accounts, database, cloud progress, teacher-created tests, and student-teacher links. | Planned; no backend or accounts exist |
-| 7 | Final Quality | Performance, security, real-device checks, bug fixes, and deployment. | Planned |
+1. **Legacy data provisioning and staging deployment validation.** Add a safe admin workflow to attach credentials to legacy honor-system teacher/student rows, deploy to a staging environment with managed PostgreSQL/HTTPS/backups, configure trusted proxy IP handling, and verify end-to-end on staging. No deployment has been done yet.
+2. **Decide the future of local-first Teacher Panel tabs.** Either migrate Dashboard/Question Bank/Classes/Students/Tests/Student tests/Results/Import-Export to backend-backed authenticated data or keep some explicitly as local prototypes; avoid two competing identity systems.
+3. **Account lifecycle polish.** Teacher password reset/email verification, optional ownership transfer tools, audit logs, server-side time limits for timed tests.
+4. **Unity port.** Blocked until Unity Editor and .NET SDK are installed; `unity-game/` is a skeleton only.
+5. **Potential later features (only with approval):** shared cloud progress for local learning/Quest saves, parent/teacher analytics, adaptive practice, exports. No AI/LLM/AI OCR features are planned or allowed by the current scope.
 
 ## Phase rules
 
-- Keep working features and the current frameworks.
-- Do not start later phases while a phase is in progress.
-- Confirm what exists in source code before calling a feature missing.
-- Keep the question file and game rules compatible while there is no backend.
-- Do not add accounts, cloud storage, or server features before Phase 6.
-- Finish one approved subphase before starting the next. Stop after Game Phase 1 (Quest System) and Teacher Panel Phase 3.6. Wait for approval before Teacher Panel Phase 3.7 or later work.
-- Phase 3.6 provides basic local teacher results review only: a submitted-attempt table, search, simple filters, read-only detail, and a minimal submitted-attempt statistic. Do not add detailed analytics, results charts, performance dashboards, per-question review, results export, advanced or AI grading, accounts, a backend, or cloud sync without approval.
-- Do not edit the island environment or redesign the HUD as part of Phase 1.
+- Preserve existing architecture and working features; do not rebuild the project.
+- No AI, LLM, paid AI APIs, local AI models or AI OCR.
+- No cloud deployment or paid service without explicit approval; do not expose the local database publicly.
+- Do not edit the legacy 2D game (`index.html`, `style.css`, `game.js`).
+- Do not redesign the island or HUD as part of backend/auth work.
+- Keep migrations additive and documented with backup/rollback; do not reset existing data.
+- Run the relevant backend/unit/typecheck/build/browser checks before reporting completion; report only observed results.
 
-## Existing work that is not a completed future phase
+## Existing work boundaries
 
-The roadmap describes future product scope, not the old execution report numbering. The WebGL game already has a playable island, question rounds, resources, XP and levels, building and decoration placement, local saves, settings, and a welcome guide. The Teacher Panel already has a local question bank, search and filters, preview, editing, validation, import and export, classes, students, tests with Draft / Published status, local student test-taking, basic automatic grading, and saved attempts. These features must be preserved as later phases are planned.
+The WebGL game already has a playable island, question rounds, resources, XP and levels, building/decoration placement, local saves, settings, welcome guide, Quest System, English-only Learning System and an authenticated Tests tab.
 
-The Unity folder is not a working game yet. Teacher accounts, secure student sign-in, game-side test delivery, shared student results, cloud progress, and a backend are not present. Classes, students, tests, published status, student attempts, basic grading, and basic teacher results review exist only in the local Teacher Panel browser storage. The game and Teacher Panel do not share the same browser storage origin. See [PROJECT_ARCHITECTURE.md](PROJECT_ARCHITECTURE.md) for the current boundaries and [PROJECT_STATUS.md](PROJECT_STATUS.md) for project status and earlier history.
+The Teacher Panel has a signed-in shell with local-first Dashboard/Question Bank/Classes/Students/Tests/Student tests/Results/Import-Export tabs, plus the authenticated **English tests** workspace with student accounts and attempt review.
+
+The backend now owns accounts, sessions, classes synced for English tests, English tests, student accounts, attempts, results and review marks. Local game learning/Quest/game progress and local Teacher Panel prototype data remain browser storage and are not cloud-synced. Unity remains a folder skeleton.
+
+See [PROJECT_ARCHITECTURE.md](PROJECT_ARCHITECTURE.md) for boundaries, [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified status and [AUTHENTICATION.md](AUTHENTICATION.md) for the security model.

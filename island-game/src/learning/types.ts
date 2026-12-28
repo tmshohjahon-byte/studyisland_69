@@ -4,7 +4,7 @@ import type { Difficulty } from '@/core/types';
 
 export type { Difficulty };
 
-export type SubjectId = 'math' | 'physics' | 'computer-science' | 'english';
+export type SubjectId = 'vocabulary' | 'grammar' | 'reading';
 
 export interface Subject {
   id: SubjectId;

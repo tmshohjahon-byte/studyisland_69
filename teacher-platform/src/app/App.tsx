@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { setCsrfToken, setUnauthorizedHandler } from '@/core/api/client';
+import { getSession, logout as logoutTeacher, type AuthUser } from '@/core/auth/api';
 import { appConfig } from '@/core/config/appConfig';
 import { createClass, deleteClass, updateClass } from '@/core/classes/actions';
 import type { ClassInput, SchoolClass } from '@/core/classes/schoolClass';
@@ -52,10 +54,12 @@ import { ClassManagement } from '@/app/components/ClassManagement';
 import { StudentManagement } from '@/app/components/StudentManagement';
 import { TestManagement } from '@/app/components/TestManagement';
 import { StudentTests } from '@/app/components/StudentTests/StudentTests';
+import { EnglishTests } from '@/app/components/EnglishTests';
 import { Results } from '@/app/components/Results';
+import { AuthScreen } from '@/app/components/AuthScreen';
 import { Icon, type IconName } from '@/app/components/Icon';
 
-type Tab = 'dashboard' | 'students' | 'classes' | 'tests' | 'student-tests' | 'results' | 'bank' | 'transfer';
+type Tab = 'dashboard' | 'students' | 'classes' | 'tests' | 'student-tests' | 'results' | 'bank' | 'transfer' | 'english-tests';
 type Notice = { text: string; tone: 'good' | 'bad' | 'info' } | null;
 type EditorState = { mode: 'add' } | { mode: 'edit'; question: Question } | null;
 
@@ -67,8 +71,10 @@ function importNoticeText(fileName: string, summary: ImportSummary): string {
   return extra.length > 0 ? `${base} ${extra.join(' ')}` : base;
 }
 
-/** Study Island Teacher: local-first question bank and bridge to the game. */
+/** Study Island Teacher: authenticated shell with local tools and backend English tests. */
 export function App() {
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authChecking, setAuthChecking] = useState(true);
   const [loaded] = useState(() => loadBank());
   const [loadedClasses] = useState(() => loadClasses());
   const [loadedStudents] = useState(() => loadStudents());
@@ -103,6 +109,32 @@ export function App() {
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const [importOutcome, setImportOutcome] = useState<ImportOutcome | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+
+  // Restore the HttpOnly-cookie session on reload and sign out when any API call returns 401.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setCsrfToken('');
+      setAuthUser(null);
+    });
+    getSession()
+      .then((session) => {
+        if (session.user.role === 'teacher') setAuthUser(session.user);
+        else setCsrfToken('');
+      })
+      .catch(() => setAuthUser(null))
+      .finally(() => setAuthChecking(false));
+    return () => setUnauthorizedHandler(null);
+  }, []);
+
+  async function handleSignOut() {
+    try {
+      await logoutTeacher();
+    } catch {
+      // The local session is cleared even when the server is already unreachable.
+    }
+    setCsrfToken('');
+    setAuthUser(null);
+  }
 
   // Drop class assignments that point to missing classes after loading, then save the clean list.
   useEffect(() => {
@@ -467,6 +499,7 @@ export function App() {
     },
     { id: 'bank', label: 'Question bank', icon: 'bank', count: bank.questions.length },
     { id: 'transfer', label: 'Import / Export', icon: 'transfer' },
+    { id: 'english-tests', label: 'English tests', icon: 'tests' },
   ];
 
   function openTab(nextTab: Tab) {
@@ -487,6 +520,18 @@ export function App() {
     window.scrollTo(0, 0);
   }
 
+  if (authChecking) {
+    return (
+      <div className="auth-page">
+        <div className="card auth-loading-card" data-testid="teacher-auth-loading">Checking your session...</div>
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return <AuthScreen onAuthenticated={(session) => setAuthUser(session.user)} />;
+  }
+
   return (
     <div className="page">
       <header className="top">
@@ -495,13 +540,18 @@ export function App() {
             <span className="brand-mark"><Icon name="island" /></span>
             <div>
               <h1 className="app-title">{appConfig.appName}</h1>
-              <p className="app-sub">Manage questions, students, classes, tests and student test-taking in your browser.</p>
+              <p className="app-sub">Manage questions, classes and tests. English tests, student accounts and results use the secure backend.</p>
             </div>
           </div>
-          <span className="proto-badge" data-testid="auth-badge" title="No server, no sign-in. Data stays in this browser.">
-            <span className="proto-dot" aria-hidden="true" />
-            Local prototype · no sign-in
-          </span>
+          <div className="teacher-user-row">
+            <span className="teacher-user-badge" data-testid="auth-badge">
+              <span className="proto-dot" aria-hidden="true" />
+              Teacher · {authUser.displayName}
+            </span>
+            <button type="button" className="btn btn-small" onClick={() => void handleSignOut()} data-testid="teacher-signout">
+              Sign out
+            </button>
+          </div>
         </div>
         <nav className="tabs" aria-label="Teacher platform sections">
           {tabs.map((item) => (
@@ -600,6 +650,8 @@ export function App() {
           />
         )}
 
+        {tab === 'english-tests' && <EnglishTests classes={classes} />}
+
         {tab === 'bank' && (
           <BankView
             bank={bank}
@@ -645,8 +697,7 @@ export function App() {
 
       <footer className="foot">
         <p>
-          {appConfig.appName} · local prototype · data is saved in this browser (localStorage). It is not shared with
-          other computers.
+          {appConfig.appName} · signed in as {authUser.login} · earlier tabs save in this browser (localStorage). English tests, student accounts and attempts are saved on the backend.
         </p>
       </footer>
 

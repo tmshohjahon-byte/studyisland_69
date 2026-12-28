@@ -16,7 +16,7 @@ export function renderSubjectSelector(
 ): HTMLElement {
   const wrap = el('div', 'learning-subjects');
   wrap.setAttribute('role', 'group');
-  wrap.setAttribute('aria-label', 'Subjects');
+  wrap.setAttribute('aria-label', 'English categories');
 
   for (const subject of subjects) {
     const topics = topicsForSubject(subject.id);

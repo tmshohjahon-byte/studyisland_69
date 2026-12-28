@@ -159,16 +159,32 @@ try {
   await send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: DOWNLOAD_DIR });
 }
 
-await waitFor(() => evaluate(`!!document.querySelector('[data-testid="tab-dashboard"]')`), 20000, 'teacher app boot');
+await send('Network.enable');
+await waitFor(() => evaluate(`!!document.querySelector('[data-testid="teacher-auth-screen"]') || !!document.querySelector('[data-testid="tab-dashboard"]')`), 20000, 'teacher app boot');
 await sleep(300);
-// Start every run from a clean browser storage so the check is repeatable.
+// Start every run from a clean browser storage and cookies so the check is repeatable.
 await evaluate(`localStorage.clear()`);
+await send('Network.clearBrowserCookies');
 await send('Page.reload', { ignoreCache: false });
-await waitFor(() => evaluate(`!!document.querySelector('[data-testid="tab-dashboard"]')`), 20000, 'teacher app boot after clear');
-await sleep(500);
+await waitFor(() => evaluate(`!!document.querySelector('[data-testid="teacher-auth-screen"]')`), 20000, 'teacher sign-in gate');
+await sleep(300);
+check('unauthenticated visit shows the sign-in gate and hides the protected dashboard', await exists('[data-testid="teacher-auth-screen"]') && !(await exists('[data-testid="tab-dashboard"]')) && await exists('[data-testid="teacher-auth-login"]'));
+const teacherEmail = `teacher-${Date.now()}@example.com`;
+const teacherPassword = 'TeacherPass123';
+await clickDomWait('[data-testid="teacher-auth-mode-register"]', 250);
+await setInput('[data-testid="teacher-auth-name"]', 'Browser Check Teacher');
+await setInput('[data-testid="teacher-auth-login"]', teacherEmail);
+await setInput('[data-testid="teacher-auth-password"]', teacherPassword);
+await clickDomWait('[data-testid="teacher-auth-submit"]', 900);
+await waitFor(() => evaluate(`!!document.querySelector('[data-testid="tab-dashboard"]')`), 12000, 'dashboard after registration');
+check('teacher registration signs in and opens the protected dashboard', await exists('[data-testid="auth-badge"]') && String(await textOf('[data-testid="auth-badge"]')).includes('Browser Check Teacher') && await exists('[data-testid="teacher-signout"]'), String(await textOf('[data-testid="auth-badge"]')));
+await send('Page.reload', { ignoreCache: false });
+await waitFor(() => evaluate(`!!document.querySelector('[data-testid="tab-dashboard"]')`), 12000, 'session restored after reload');
+check('teacher session persists after a page reload', await exists('[data-testid="tab-dashboard"]') && !(await exists('[data-testid="teacher-auth-screen"]')));
+await sleep(400);
 
 // ================= 1. DASHBOARD =================
-check('app shell shows the local prototype badge (no sign-in)', String(await textOf('[data-testid="auth-badge"]')).includes('Local prototype'), String(await textOf('[data-testid="auth-badge"]')));
+check('signed-in dashboard shows the teacher badge', String(await textOf('[data-testid="auth-badge"]')).includes('Teacher · Browser Check Teacher'), String(await textOf('[data-testid="auth-badge"]')));
 check(
   'dashboard shows the starter bank stats (57 questions, 5 topics, 57 ready, 0 need work)',
   (await textOf('[data-testid="stat-total"]')) === '57' &&
@@ -971,7 +987,7 @@ await clickDomWait('[data-testid="tab-tests"]', 350);
 check(
   'Tests tab opens with an honest empty state and zero counts',
   (await exists('[data-testid="tests-panel"]')) &&
-    (await countOf('.tab')) === 8 &&
+    (await countOf('.tab')) === 9 &&
     (await evaluate(`document.querySelector('[data-testid="tab-tests"]')?.getAttribute('aria-current')`)) === 'page' &&
     String(await textOf('[data-testid="tab-tests"]')).includes('Tests') &&
     (await exists('[data-testid="tests-empty"]')) &&
@@ -2465,7 +2481,7 @@ check(
   (await exists('[data-testid="results-panel"]')) &&
     (await exists('[data-testid="results-table"]')) &&
     (await evaluate(`document.querySelector('[data-testid="tab-results"]')?.getAttribute('aria-current')`)) === 'page' &&
-    (await countOf('.tab')) === 8 &&
+    (await countOf('.tab')) === 9 &&
     (await textOf('[data-testid="results-total-count"]')) === '2 submitted attempts' &&
     (await evaluate(`document.querySelector('[data-testid="tab-results"] .tab-count')?.textContent`)) === '2' &&
     JSON.stringify(resultHeaders) === JSON.stringify(['Student', 'Student ID', 'Class', 'Test', 'Subject', 'Status', 'Score', 'Correct', 'Incorrect', 'Unanswered', 'Submitted At']) &&
@@ -2793,7 +2809,20 @@ check(
     (await textOf('[data-testid="class-student-count-class-001"]')) === '0 students',
   String(await textOf('[data-testid="class-student-count-class-001"]')),
 );
-check('no console errors or warnings were logged', consoleMessages.length === 0, JSON.stringify(consoleMessages).slice(0, 300));
+// Sign out, confirm the gate returns, and sign back in with the same account.
+await clickDomWait('[data-testid="teacher-signout"]', 900);
+await waitFor(() => exists('[data-testid="teacher-auth-screen"]'), 8000, 'sign-out gate');
+check('Sign out returns to the sign-in gate and hides the dashboard', await exists('[data-testid="teacher-auth-screen"]') && !(await exists('[data-testid="tab-dashboard"]')) && !(await exists('[data-testid="auth-badge"]')));
+const unauthenticatedStatus = (await fetch('http://127.0.0.1:8017/api/english/teacher/tests')).status;
+check('Protected endpoint rejects a request without a session cookie', unauthenticatedStatus === 401, String(unauthenticatedStatus));
+await setInput('[data-testid="teacher-auth-login"]', teacherEmail);
+await setInput('[data-testid="teacher-auth-password"]', teacherPassword);
+await clickDomWait('[data-testid="teacher-auth-submit"]', 900);
+await waitFor(() => evaluate(`!!document.querySelector('[data-testid="tab-dashboard"]')`), 12000, 'dashboard after sign-in');
+check('Signing in with the registered teacher account opens the dashboard again', await exists('[data-testid="tab-dashboard"]') && String(await textOf('[data-testid="auth-badge"]')).includes('Browser Check Teacher'));
+// Signed-out session restore calls /api/auth/me; Chrome logs each expected 401 network response.
+const unexpectedConsole = consoleMessages.filter((message) => !message.includes('Failed to load resource: the server responded with a status of 401 (Unauthorized)'));
+check('no unexpected console errors or warnings were logged', unexpectedConsole.length === 0, JSON.stringify(unexpectedConsole).slice(0, 300));
 
 console.log('EXPORT_FILE', EXPORT_PATH, existsSync(EXPORT_PATH) ? 'present' : 'missing');
 console.log('CONSOLE_MESSAGES', JSON.stringify(consoleMessages, null, 2));

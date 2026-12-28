@@ -1,239 +1,163 @@
 # Project Architecture
 
-Study Island has two browser apps. The student game and the Teacher Panel are separate Vite projects. They use the same question file, but they do not share TypeScript source code.
+Study Island has two browser apps and one backend API. The student game and Teacher Panel are separate Vite projects; they share JSON data and talk to the same FastAPI backend. There is no shared TypeScript source between the apps.
 
 ## Applications
 
-| App | Folder | Main tools | Entry point |
+| Part | Folder | Main tools | Entry point |
 | --- | --- | --- | --- |
 | Student game | `island-game/` | TypeScript, Three.js, Vite, WebGL | `index.html` loads `src/main.ts` |
 | Teacher Panel | `teacher-platform/` | React, TypeScript, Vite | `index.html` loads `src/main.tsx` |
-| Shared question data | `shared/` | JSON | `shared/questions.json` |
+| Backend API | `backend/` | Python, FastAPI, PostgreSQL 18, Tesseract | `backend/serve.py` starts API on port 8017 |
+| Shared data | `shared/` | JSON | `questions.json`, `english-topics.json` |
 
-The root also contains a working older 2D game (`index.html`, `style.css`, `game.js`). It is separate from both apps. `unity-game/` contains folders for a possible Unity version, but it has no Unity project or C# game code yet.
+The root also contains a working legacy 2D game (`index.html`, `style.css`, `game.js`), kept unchanged as a reference. `unity-game/` is a folder skeleton for a future Unity port; it has no C# game code yet.
 
-## Student game flow
+Data flow:
+
+```text
+Teacher Panel (5173) ── sign in / register / CSRF ──┐
+        │                                             │
+        │ /api via Vite proxy                         ▼
+        └──────────────────────────────────► FastAPI backend (8017) ──► PostgreSQL (55432 local or DATABASE_URL)
+                                                             ▲
+        ┌────────────────────────────────────────────────────┘
+Student game (5174) ── student sign-in / tests / results ───┘
+```
+
+## Backend architecture
+
+`backend/app/` is split by responsibility so routes stay small and security checks are centralized:
+
+| Module | Responsibility |
+| --- | --- |
+| `config.py` | Environment variables, defaults, CORS origins, cookie/session/rate-limit settings, local paths, production detection. |
+| `db.py` | PostgreSQL connection helper, migration runner (`schema_migrations`), topic seeding. |
+| `runtime.py` | Local bundled PostgreSQL startup/creation for development only. |
+| `security.py` | Argon2id hashing/verification, password/login rules, session and CSRF token creation, SHA-256 hashing, constant-time compare. |
+| `schemas.py` | Pydantic request bodies with strict validation and extra fields forbidden. |
+| `errors.py`, `utils.py` | Shared API error shape, timestamps, IDs and safe helpers. |
+| `auth_service.py` | Registration, login, session lookup/revocation, public user mapping, rate-limit checks, cookie options. |
+| `deps.py` | FastAPI dependencies: current session, teacher/student role checks, CSRF verification. |
+| `validation.py` | Question/test validation, lifecycle rules, server-side grading. |
+| `english_service.py` | Classes, tests, student accounts, attempts, results and ownership checks for every business operation. |
+| `documents.py` | PDF (PyMuPDF), DOCX (python-docx) and image (Tesseract) extraction. |
+| `routers/auth.py` | `/api/auth/teacher/register`, `/login`, `/logout`, `/me`. |
+| `routers/public.py` | `/api/health`, `/api/english/topics`. |
+| `routers/teacher.py` | Teacher classes, tests, extraction, student accounts and attempt review. |
+| `routers/student.py` | Student classes, published tests, start, submit, result and review. |
+| `main.py` | App wiring, CORS with credentials, security headers, validation-error shape, lifespan init. |
+
+### Authentication and authorization flow
+
+1. **Register/login:** credentials are verified against the Argon2id hash in `user_credentials`. A random session token is generated; only its SHA-256 hash is stored in `auth_sessions`. The token is set in an `HttpOnly` cookie; the CSRF token is returned in the JSON body.
+2. **Every request:** `deps.get_session` reads the cookie, hashes the token and looks up a non-expired session joined to credentials/display name. No role, teacher ID or student ID is trusted from the client.
+3. **Roles:** `require_teacher`/`require_student` return `403` for a valid session of the wrong role; missing/expired/tampered sessions return `401`.
+4. **Writes:** `require_teacher_write`/`require_student_write` also verify `X-CSRF-Token` against the session's CSRF token. Login and registration are exempt. Logout uses `verify_csrf`.
+5. **Ownership:** `english_service.py` checks that a teacher owns the class/student/test/attempt, or that a student belongs to the class and owns the attempt. Another user's object is rejected.
+6. **Responses:** user payloads contain only `id`, `role`, `display_name` and `login`; password hashes are never serialized. Student published payloads omit answers/explanations until server grading.
+7. **Rate limits:** login failures and registration attempts are counted in `auth_failures`; limits return `429` with `Retry-After`.
+
+### Database and migrations
+
+Migrations are plain SQL files in `backend/migrations/` and run once each through `schema_migrations`:
+
+- `001_initial_schema.sql`: idempotent baseline for domain tables.
+- `002_auth_sessions.sql`: `user_credentials`, `auth_sessions`, `auth_failures`.
+- Rollback: `backend/migrations/rollback/002_auth_sessions.sql`.
+
+Domain tables: `teachers`, `classes`, `students`, `english_topics`, `tests`, `test_questions`, `test_assignments`, `student_attempts`, `student_answers`. Existing rows are kept by migrations. Local mode starts bundled PostgreSQL; external `DATABASE_URL` mode runs migrations against the managed database and never starts a local server. See [DATABASE_MIGRATIONS.md](DATABASE_MIGRATIONS.md).
+
+### Teacher business rules
+
+- A teacher syncs local class names into backend classes owned by that teacher; duplicate teacher+class names are rejected/handled by validation.
+- Tests belong to a teacher and are created as `draft`, approved, then published; editing resets to `draft`; publish requires `approved`; unpublish returns to `draft`. Published tests cannot be edited or deleted until unpublished.
+- Student accounts are created by a teacher only for a class that teacher owns. Usernames are globally unique; passwords are Argon2id-hashed. Updating/deleting a student is restricted to the owning teacher; deleting removes credentials and sessions. Password reset revokes that student's sessions.
+- Attempt review is limited to submissions in the teacher's own classes. The detail includes student answers and correct answers for teacher review; students never see another student's attempts.
+
+### No-AI document extraction and generators
+
+The backend uses deterministic tools only: PyMuPDF, python-docx, Tesseract OCR and fixed template/generator logic in the Teacher Panel. Uploaded text is never converted into questions automatically. No AI, LLM, paid AI API, local model or AI OCR is used.
+
+### Cloud-ready configuration
+
+- Environment variables control database URL, environment, host/port, CORS, cookie flags, session lifetime and rate limits (`docs/ENVIRONMENT.md`).
+- CORS allows only configured origins with credentials; security headers are set on every response; `/api/` responses use `Cache-Control: no-store`.
+- Health check: `GET /api/health`.
+- Production defaults to `Secure` cookies; local defaults work over HTTP.
+- No deployment was performed; local PostgreSQL stays on `127.0.0.1`. See [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Student game (`island-game/`)
 
 ```text
 src/main.ts
-  ├── creates the HUD and panels
+  ├── creates HUD and panels
   ├── creates GameController
   ├── creates World (Three.js scene and input)
-  └── starts the animation frame loop
+  └── starts animation frame loop
 
 UI events ──> GameController ──> core rules ──> new GameState
-                     │                            ├── save to localStorage
-                     ├── update World             └── refresh HUD and panels
-                     └── open or close panels
+                     │                            ├── localStorage game save
+                     ├── update World             └── refresh HUD/panels
+                     └── open/close panels
 ```
 
-`main.ts` connects the parts. `GameController` coordinates study rounds, rewards, building, placement, settings, and saved state. It calls pure game rules in `src/core/` and tells `World` and the UI what to show. `World` owns the Three.js scene, renderer, camera, pointer input, island, buildings, and animation updates. UI panels show information and send user actions back through callbacks.
+- `src/core/`: game types, balance values, question bank loading/selection, scoring, XP, purchasing rules, save/load helpers. Core rules do not depend on Three.js or the UI.
+- `src/game/`: 3D scene, camera, island shape, terrain/water, buildings/decorations, placement, models, effects, wildlife, zones and quest actors.
+- `src/game/quests/`: pure quest model, registry, objective rules, persistence, `QuestManager`.
+- `src/learning/`: English-only learning content (16 topics, 80 questions), quiz engine, mastery, mistake review, local storage, lesson service, and `data/english.ts`.
+- `src/learning/components/`: Learning Panel, category/topic selectors, lesson, quiz/results, progress, mistake review, and `TestsView.ts` for authenticated server tests.
+- `src/learning/english-test-service.ts`: typed student API client. Uses `fetch` with cookie credentials (`include`), keeps the CSRF token in memory, calls `/api/auth/login`, `/logout`, `/me`, `/api/english/student/classes`, `/student/tests`, `/start`, `/submit`, `/result`, `/review`.
+- `src/ui/`: HUD and panels; `src/ui/quests/`: Quest Panel, cards, tracker, notifications.
+- Styles: `src/styles.css`, `src/hud.css`, `src/quests.css`, `src/learning.css`.
 
-### Game code areas
+### Game learning, Quest, HUD and saves
 
-- `src/core/`: game types, balance values, question data and selection, scoring, XP, purchasing rules, and save/load helpers. Core rules do not depend on Three.js or the UI.
-- `src/game/`: 3D scene, camera, island shape, terrain and water, building and decoration definitions, placement checks, models, effects, wildlife, and level zones.
-- `src/game/quests/`: pure quest core (typed model and validation, registry, objective rules, progress sanitizing/storage, and the event-driven `QuestManager`).
-- `src/game/questActors.ts`: low-poly quest objects in the 3D world (Island Guide, Knowledge Crystals, location markers, and the explorer avatar) and their visual updates.
-- `src/game/models/`: functions that create the Three.js models for fixed structures, buildings, and decorations.
-- `src/ui/`: HUD and panels for studying, building, building details, settings, tutorial, and feature placeholders.
-- `src/ui/quests/`: Quest Panel, quest card, active Quest Tracker, and quest notifications.
-- `src/main.ts`: app setup, event connections, render loop, and a development-only check hook.
-- `src/styles.css`, `src/hud.css`, and `src/quests.css`: game panels, HUD styles, and quest UI styles.
+- Study rounds use `shared/questions.json` (or a valid imported question file) and give normal rewards. Learning quizzes are separate, English-only, and give no XP/coins.
+- Quest lifecycle is `locked → available → active → completed` with `interact`, `reach-location` and `collect` objectives using real 3D positions. Quest UI opens from the HUD; notifications use the toast host.
+- Local browser keys: `study-island-3d-v1` (game progress), `study-island-quests-v1` (quests), `study-island-learning-v1` (learning), `study-island-questions-v1` (imported bank). They do not overwrite each other and are not cloud sync.
+- Reset in Learning clears learning only; Settings reset clears game, quest and learning progress.
 
-### Study, resources, level, and saving
+### Game Tests tab (authenticated)
 
-The built-in question bank is loaded from `shared/questions.json`. The game validates it and can use a valid question file imported from the Teacher Panel. It prefers that saved import for new rounds when present.
+- On entering Tests, `TestsView.ts` calls `/api/auth/me`. A student session loads the assigned class list; a teacher session or no session shows the student sign-in form.
+- Student signs in with username/password. Wrong passwords show a safe error. The class selector shows only the student's assigned class and only published tests; start re-checks class membership on the server.
+- Test runner submits answers to the server; grading, results, mistake review marks and persistence are server-side. Reload keeps the session through the cookie and restores submitted results.
+- Sign-out revokes the session and returns to the sign-in form. Learning/Quest/HUD and island play remain available without sign-in and are unchanged.
 
-`GameController` asks `src/core/questions.ts` for a round. `src/core/rules.ts` applies correct or wrong answers, practice rewards, XP, level-ups, costs, and purchases. The `GameState` type in `src/core/types.ts` describes progress, resources, buildings, decorations, and learning counts.
-
-The game saves progress in browser local storage under `study-island-3d-v1`. The imported question file has its own key, `study-island-questions-v1`, so resetting progress does not remove that file. `src/core/storage.ts` cleans saved data before the game uses it. Quest progress uses its own key, `study-island-quests-v1`; it does not overwrite the game save, and it is local browser storage only, not cloud sync.
-
-### Quest system (Game Phase 1)
-
-```text
-src/game/quests/Quest.ts          typed Quest/QuestObjective model and validation
-src/game/quests/QuestRegistry.ts  four initial quest definitions and registry checks
-src/game/quests/QuestObjectives.ts objective creation, target matching, progress, completion
-src/game/quests/QuestProgress.ts  sanitize, load, save, reset (study-island-quests-v1)
-src/game/quests/QuestManager.ts   lifecycle, prerequisites, acceptance, events, unlocking
-src/game/quests/questTargets.ts   real world coordinates and reserved spots
-src/game/questActors.ts           3D guide, crystals, location markers, explorer avatar
-```
-
-- **Lifecycle:** `locked → available → active → completed`. A quest is locked while any prerequisite is incomplete. Available quests can be accepted. Locked, active, and completed quests reject acceptance. Event handling updates only matching active objectives. A quest completes when all its objectives are complete, then unlocks dependent quests from locked to available. Completed quests cannot repeat. State is saved after every change and restored on reload after validation.
-- **Objective types:** `interact` (click a world NPC or object), `reach-location` (the explorer avatar arrives inside a real location radius), and `collect` (collect a required number of world objects). Each objective stores `targetId`, `requiredAmount`, `currentAmount`, and `completed`.
-- **Initial quests:** **Welcome to Study Island** (talk to the Island Guide) → **Explore the Island** (visit the Old Library) → **Discover Knowledge** (collect 3 Knowledge Crystals) → **Island Explorer** (visit the Sunset Deck and talk to the Island Guide again). They give no XP or coin rewards and do not depend on future systems.
-- **World integration:** Quest objects use real island ground coordinates. The Island Guide sits at (3.4, 4.0); Knowledge Crystals sit at (4.2, 8.6), (4.6, 6.2), and (-3.2, 2.2); the Old Library is at (6.0, -4.9) and the Sunset Deck at (2.0, 9.0), each with a 1.6 radius. The explorer avatar starts at (1.2, 5.8). A ground click walks the avatar there in a straight line at speed 6.5, and arrival checks proximity to the location. Existing camera orbit is unchanged. Quest targets and buildings or building plot markers are picked by nearest hit. Quest reserved spots in `layout.ts` and `placement.ts` keep decorations and buildings from covering quest objects. Only markers for active objectives and collectible crystals show.
-- **Quest UI:** The existing **Quest** HUD button opens the real Quest Panel. The panel shows title, description, status, objectives with progress, Accept Quest, locks with prerequisite text, completed status, empty states, and X / Escape / backdrop / Back to the island close controls. The compact active-only Quest Tracker shows active quests and objective progress. Brief notifications show quest accepted, objective complete, quest complete, and new quest unlocked messages, with a 5-second duplicate guard, in the existing toast host. The Quest button is no longer a placeholder; the other placeholder navigation entries remain.
-- **Storage:** `study-island-quests-v1` stores `{ version: 1, active: { questId: { objectiveId: number } }, completed: string[] }`. Validation drops unknown quests, objectives, and targets, clamps amounts, removes duplicate ids, ignores malformed data, and repairs unusable data to a fresh state without touching unrelated keys. Reset progress clears this key and restores the quest world state. Local browser storage is not cloud sync.
-- **Quest files:** `src/game/quests/*`, `src/game/questActors.ts`, `src/ui/quests/QuestCard.ts`, `QuestPanel.ts`, `QuestTracker.ts`, `QuestNotification.ts`, `src/quests.css`, `tests/unit/quests.test.ts`, and `scripts/quest-check.mjs`.
-- **Scope limits:** Local browser storage only; no accounts, cloud sync, rewards, daily tasks, weekly missions, branching quests, repeatable quests, or teacher-authored quests. The avatar has no pathfinding or collision avoidance.
-
-## Teacher Panel flow
+## Teacher Panel (`teacher-platform/`)
 
 ```text
 src/main.tsx
   └── mounts React App
-        ├── keeps question bank, classes, students, tests, and attempts
-        ├── calls core actions and storage for each section
-        ├── clears class links when a class is missing or changed grade
-        └── renders Dashboard, ClassManagement, StudentManagement,
-            TestManagement, StudentTests, Results, BankView (with QuestionFilters,
-            QuestionCard, QuestionDeleteDialog), QuestionEditor,
-            QuestionPreview, and QuestionBankTransfer
+        ├── auth gate: AuthScreen (sign in / create teacher account)
+        ├── signed-in shell: header badge + Sign out + nine tabs
+        ├── local-first tabs: bank, classes, students, tests, student tests, results, import/export
+        └── English tests tab: authenticated backend workspace + EnglishStudents
 ```
 
-`src/app/App.tsx` is the app shell. It loads the question bank, classes, students, tests, and student attempts from separate browser storage keys, checks class links, and connects user actions to the pure core logic. Feature UI lives under `src/app/components/`. The eight tabs are Dashboard, Students, Classes, Tests, Student tests, Results, Question bank, and Import / Export.
+- `src/core/api/client.ts`: shared fetch wrapper with cookie credentials (`include`), in-memory CSRF header for non-GET requests, normalized `ApiError`, and handler for 401 responses (returns to auth gate; login/register excluded).
+- `src/core/auth/api.ts`: `getSession`, `registerTeacher`, `login`, `logout`, user mapping and CSRF storage.
+- `src/app/components/AuthScreen.tsx`: sign-in/registration gate, validation errors, role check (teacher only).
+- `src/app/App.tsx`: checks the session on load; shows loading/auth screen until an authenticated teacher is present; handles sign-out and unauthorized responses. Earlier local tabs keep their existing `localStorage` behavior.
+- `src/core/english/api.ts`: authenticated API client for classes sync, tests/lifecycle, extraction, students, and attempts/review, using CSRF-aware `apiRequest`.
+- `src/app/components/EnglishTests.tsx`: manual 4 question types, deterministic generators, DOCX/PDF/image upload + editable extraction, preview, draft/approve/publish/unpublish/delete, and embeds `EnglishStudents`.
+- `src/app/components/EnglishStudents.tsx`: per-class student accounts (create/list/delete with confirmation) and submitted/in-progress attempt list with answer review.
+- Existing local features stay in `src/core/{questions,classes,students,tests,attempts,results,storage}` and `src/app/components/*` (Dashboard, ClassManagement, StudentManagement, TestManagement, StudentTests, Results, BankView, QuestionBankTransfer). Local tests/attempts/results in those tabs are not backend-authenticated; real accounts/tests/results live in the English workspace.
+- Styles: `src/styles/global.css` imports section styles including `english.css` and `auth.css`.
 
-- `src/core/questions/schema.ts`: question types, shared type labels, validation, and JSON parsing/serialization. Tests reuse this model.
-- `src/core/questions/actions.ts`: question add, update, delete, ID generation, and dashboard counts.
-- `src/core/questions/filter.ts`: question search (including answer options) and topic, type, difficulty, and status filters.
-- `src/core/questions/transfer.ts`: safe import preparation, duplicate handling, Imported/Skipped/Errors summary, merge and replacement helpers.
-- `src/core/questions/baseline.ts`: reads the shared starter bank.
-- `src/core/classes/schoolClass.ts` and `actions.ts`: class types, grade and subject options, validation, CRUD, and unique names.
-- `src/core/students/student.ts` and `actions.ts`: student types, unique Student ID, validation, CRUD, class assignment, and removing stale class links.
-- `src/core/tests/teacherTest.ts`: test model with Draft / Published status, validation, title normalization, filters, and labels.
-- `src/core/tests/testQuestions.ts`: picker filters, add/remove/move helpers, and ordered question resolution with missing references.
-- `src/core/tests/actions.ts`: test create, update, delete, publish/unpublish, ID generation, class/question reference checks, class link reconciliation, and finding tests that use one question.
-- `src/core/attempts/studentTestAttempt.ts`: student test attempt model and validation.
-- `src/core/attempts/actions.ts`: student test availability, start/resume, answer saving, question navigation, timer helpers, answer progress, automatic grading, submission, and submitted-attempt counts.
-- `src/core/results/results.ts`: submitted-result row building from existing records, submitted-only counting, newest-first sorting, search and filter logic, score ranges, missing-reference fallbacks, and display labels.
-- `src/core/storage/`: `browserStorage.ts`, `questionStore.ts`, `classStorage.ts`, `studentStorage.ts`, `testStorage.ts`, and `attemptStorage.ts`. Each data type has its own versioned browser-storage envelope.
-- `src/core/utils/format.ts`: shared display date, display date-and-time (for submitted results), and student count formatting.
-- `src/app/components/BankView.tsx`, `QuestionFilters.tsx`, `QuestionCard.tsx`, `QuestionDeleteDialog.tsx`, `QuestionEditor.tsx`, `QuestionPreview.tsx`, and `QuestionBankTransfer.tsx`: Question Bank dashboard, filters, cards, editor, preview, delete confirmation, and import/export UI.
-- `src/app/components/ClassManagement/`, `StudentManagement/`, `TestManagement/`: feature components and their dialogs. Test cards include publication controls and submitted-attempt counts.
-- `src/app/components/StudentTests/`: `StudentTests.tsx`, `StudentTestDashboard.tsx`, `StudentTestCard.tsx`, `StudentTestIntro.tsx`, `StudentTestRunner.tsx`, `QuestionNavigation.tsx`, `TestTimer.tsx`, `SubmitTestDialog.tsx`, and `TestSubmissionResult.tsx`.
-- `src/app/components/Results/`: `Results.tsx`, `ResultsFilters.tsx`, `ResultsTable.tsx`, `ResultRow.tsx`, `ResultDetail.tsx`, and `index.ts`. These read submitted attempts and saved records; they do not change storage.
-- `src/styles/global.css`: imports the shared tokens and section style files, including `classes.css`, `students.css`, `tests.css`, `studentTests.css`, and `results.css`.
+## Shared boundaries and limitations
 
-The browser saves are separate:
-
-- Teacher question bank: `study-island-teacher-questions-v1` (schema `study-island-questions`, version 1).
-- Teacher classes: `study-island-teacher-classes-v1` (schema `study-island-classes`, version 1).
-- Teacher students: `study-island-teacher-students-v1` (schema `study-island-students`, version 1).
-- Teacher tests: `study-island-teacher-tests-v1` (schema `study-island-tests`, version 1).
-- Student test attempts: `study-island-student-attempts-v1` (schema `study-island-attempts`, version 1).
-
-A class assignment for a student is stored only as `Student.classId`. A test stores ordered `questionIds` that reference existing Question Bank records; it does not copy question content. Tests also store `classId`, `grade`, and `status` (`draft` or `published`).
-
-If a saved class is missing or changes grade, the student or test class link is cleared and the cleaned list is saved. If a question referenced by a test is deleted from the bank, the test keeps the ID and shows it as missing in cards, the editor, selected list, preview, and the student question runner. Creating or updating a test rejects unknown, duplicate, or missing question IDs. Deleting a test does not change Question Bank questions. Before a question is deleted, the confirmation dialog lists how many saved tests use it and warns that it will be missing; deleting a question never changes saved tests. Question edits keep the same ID, so previews and student tests show the current saved question content.
-
-Question Bank import checks the whole file before saving. Malformed JSON, a wrong file shape, and schema problems stop the import. Invalid records are reported with question numbers and cannot change saved data. Add new questions keeps all saved questions, skips ids already in the bank or repeated in the file, and preserves ids for valid new questions. Replace bank removes the current bank only after an explicit confirmation and is blocked while the file has invalid records. The preview and result show Imported, Skipped, and Errors counts.
-
-## Student test-taking system (Phase 3.5)
-
-The student test area lives in the Teacher Panel as the **Student tests** tab. It must be in the same app because the Student, Class, Question, and Test records are saved only in the Teacher Panel's browser storage. The game is a separate app/origin and cannot read those keys.
-
-### Publication lifecycle
-
-1. New tests are saved as `draft`. Existing draft tests stay valid after the update.
-2. A draft is visible only to teachers.
-3. **Publish** calls `publishTest` and checks:
-   - the test fields are valid;
-   - the assigned class, when set, exists and matches the test grade;
-   - every question id exists in the Question Bank;
-   - every question is `multiple-choice` or `true-false` with a valid stored answer index (0 to choices length - 1).
-4. A published test is delivered to eligible students in the Student tests tab.
-5. A published test cannot be edited. `updateTest` returns `Unpublish this test before editing it.`, and the card disables Edit and Delete. Delete is also blocked in `App.tsx` while published.
-6. **Unpublish** moves the test back to `draft` without changing its questions, attempts, or other fields. It becomes hidden from students and can be edited or deleted again.
-7. Submitted attempts keep their test id and count even when the test is unpublished or has no currently eligible students.
-
-### Student workflow
-
-1. Open **Student tests**.
-2. Choose a saved Student record. The list shows name, Student ID, grade, and assigned class, or an honest empty state when no students exist.
-3. The dashboard filters tests with `test.status === 'published' && test.grade === student.grade && (test.classId === null || student.classId === test.classId)`. Each card shows title, subject, grade, question count, time limit, assigned class, and status Available / In progress / Submitted.
-4. **Start test** opens instructions. The timer does not start yet.
-5. **Begin test** creates the attempt and opens the runner. **Continue test** opens the saved in-progress attempt directly.
-6. The runner shows title, subject, student, question progress, answered count, optional timer, current question number, choices, Previous / Next, numbered navigation (answered / unanswered / current), Save & exit, and Submit test.
-7. Choosing an answer saves the selected choice index immediately. Navigation and answers persist through reload.
-8. **Submit test** opens a confirmation dialog with answered, total, and unanswered counts. Cancel keeps the attempt in progress. Confirm submits once and opens the read-only result. A submitted attempt cannot be changed and cannot be started again.
-9. **View result** reopens the read-only result after reload.
-
-### Attempt model and storage
-
-`StudentTestAttempt` in `src/core/attempts/studentTestAttempt.ts` stores:
-
-- `id`: stable attempt id (`attempt-001`, ...);
-- `testId`, `studentId`: stable ids, not copied test or student data;
-- `status`: `in-progress` or `submitted`;
-- `answers`: question id to selected choice index as text (for example `"1"`), matching the existing numeric `Question.answer` index;
-- `startedAt`, `submittedAt`;
-- `remainingTimeSeconds`: last saved seconds, `null` for untimed tests;
-- `currentQuestionIndex`: last question shown;
-- `timerDeadlineAt`: fixed timer end time, `null` for untimed tests;
-- `scorePercentage`, `correctCount`, `incorrectCount`, `unansweredCount`: `null` while in progress.
-
-The attempt store is `attemptStorage.ts` under `study-island-student-attempts-v1`, with envelope `{ schema: 'study-island-attempts', version: 1, attempts: [...] }`. The parser checks every record, validates answer values, rejects duplicate attempt ids and duplicate `(studentId, testId)` pairs, and removes malformed storage with a notice instead of crashing. Attempts store ids and selected indexes only; they never copy question text. One attempt exists per student and test pair, so starting an in-progress pair resumes it and starting a submitted pair is rejected. Deleted students or tests do not corrupt saved attempts; the dashboard simply hides rows it cannot resolve and the teacher submitted count still works by test id.
-
-### Timer behavior and limits
-
-- Timed tests save a fixed `timerDeadlineAt` at attempt creation. The displayed countdown recomputes from that deadline, so navigation and reload restore the real remaining time.
-- A warning appears during the last 60 seconds. At zero, the runner calls the same submit action automatically, saves the submitted attempt once, and shows the result.
-- Untimed tests have `timeLimitMinutes: null`, no deadline, and no visible timer.
-- The timer is a browser convenience for this local prototype. It is not secure enforcement: a user can change local data or the system clock. A future backend must enforce time server-side.
-
-### Automatic grading
-
-- Only `multiple-choice` and `true-false` questions with a stored answer index between 0 and choices length - 1 are auto-graded.
-- The stored correct index is compared with the selected index. The engine counts correct, incorrect, and unanswered answers, and computes `scorePercentage = Math.round(correctCount / totalQuestions * 100)` over the test's ordered question ids.
-- Missing questions, unsupported types (for example `short-answer`), and selections outside the choices count as unanswered. `gradingIssues` reports missing and ungradable ids so the result can show an honest note.
-- Correct answers are never shown before submission. No correct answers are invented and there is no advanced, AI, or subjective grading.
-
-### Local prototype limitations
-
-- **Authentication:** choosing a saved Student record is not secure authentication. There are no passwords, sessions, or accounts. Any person using this browser can select any saved student. Real student accounts and authorization need a backend in a later phase.
-- **Timer:** the browser timer is not tamper-proof. Secure enforcement needs server-side time checks in a later phase.
-- **Cross-app storage:** the game (`island-game/`) and Teacher Panel are separate Vite apps with separate browser storage origins. The game cannot read the Teacher Panel's students, tests, or attempts. Test-taking is in the Teacher Panel only; there is no live game delivery, cloud sync, or shared result storage. The game is unchanged.
-- **Local data:** all records are saved in one browser's `localStorage` and are not shared between computers or browsers.
-- **Scope:** no detailed analytics, results charts, student performance dashboards, exporting results, advanced grading, or backend was added.
-
-## Teacher results review (Phase 3.6)
-
-The **Results** tab lives in the Teacher Panel next to Student tests. It reads the existing `attempts`, `students`, `classes`, and `tests` state from `App.tsx`; it does not create attempts, duplicate attempt records, or change storage.
-
-### Results rows
-
-`buildSubmittedResultRows` in `src/core/results/results.ts` keeps only attempts with `status === 'submitted'`, joins them to saved students, classes, and tests by stable id, and sorts them by `submittedAt` newest first. In-progress attempts are excluded completely. The row keeps the full attempt plus display fields for the table and detail view.
-
-Missing references never crash the view and are never filled with invented data:
-
-- Missing student: name `Student not found`, Student ID `Unknown`, class `Unknown`.
-- Student with `classId: null`: class `No class assigned`.
-- Student with a class id that is no longer saved: class `Class not found`.
-- Missing test: title `Test not found`, subject `Unknown subject`. Total questions falls back to the sum of the stored correct, incorrect, and unanswered counts when all three exist, otherwise it is unavailable.
-- A saved test with an empty subject also shows `Unknown subject`.
-
-Submission timestamps use `formatDisplayDateTime` from `src/core/utils/format.ts` with one `en-US` date-and-time format and the browser's local time zone. The saved ISO value stays in the `<time datetime>` attribute.
-
-### Search, filters, and detail
-
-- Search is case-insensitive and covers student name, Student ID, test title, subject name, and subject id.
-- Filters cover Class (saved classes), Subject (subjects present in submitted rows), Test (tests present in submitted rows), and Score range (`all`, `0-49`, `50-69`, `70-89`, `90-100`). Search and every filter combine with logical AND.
-- `Clear filters` resets the owned filter state in `Results.tsx`. Filtering never edits attempts.
-- The Results table renders a real `<table>` on desktop. At 1060 px and below, CSS keeps the same semantic cells and shows each row as a labelled card so phones and tablets stay readable without horizontal scrolling.
-- Clicking a row selects its attempt id in local `Results` state and renders `ResultDetail`. The detail shows student, Student ID, class, test, subject, submitted timestamp, score, correct, incorrect, unanswered, and total questions. It does not render answers, correct answer indexes, question text, inputs, or per-question review.
-- `Back to results` clears only the selected attempt id. The search and filter state stays in `Results.tsx`, so the table returns with the same filters. Leaving the Results tab or reloading resets that local UI state.
-
-The Dashboard receives only a submitted-attempt count computed by `countSubmittedAttempts`, adding one minimal **Submitted attempts** card. The Results tab badge uses the same count. The count includes only `submitted` attempts.
-
-### Scope limits
-
-Results review is a local read-only prototype. It has no charts, advanced analytics, per-question review, answer editing, correct-answer reveal, export, teacher notes, or assignments. Deleted references only show fallbacks. The game remains separate and unchanged.
-
-## Shared data and boundaries
-
-Both apps validate the same question-file shape in their own code. The shared file contains 57 starter questions. Keep the JSON format compatible when editing either validator. The two apps do not import one another's source code.
-
-The game owns student rewards, levels, and island state. The Teacher Panel owns local question editing, classes, students, tests, publication, student test-taking, saved attempts, and read-only results review. It does not change game progress. A backend, secure sign-in, cloud sync, game-side test delivery, shared student results, analytics, and Unity integration are not implemented.
+- The game and Teacher Panel do not import each other's source. They share JSON data (`shared/questions.json`, `shared/english-topics.json`) and the backend API.
+- Authenticated backend owns teacher/student accounts, classes, English tests, attempts, results and review marks. Local browser storage still holds game progress, quests, English learning progress, and the earlier Teacher Panel prototype data; these are not cloud-synced.
+- Matching Words is single-prompt multiple-choice; fill-in-the-blank/matching are graded by choice index. OCR has layout limits.
+- No paid cloud deployment, Unity integration, teacher password reset email, analytics, or AI features were added.
 
 ## Quality checks
 
-- Game rules and storage: `island-game/tests/unit/` (6 files, 84 tests, including 19 quest tests).
-- Teacher core logic, storage, and environment: `teacher-platform/tests/unit/` (8 files, 166 tests).
-- Game UI checks: `island-game/scripts/browser-check.mjs`, `island-game/scripts/hud-check.mjs`, and `island-game/scripts/quest-check.mjs` (quest flow, persistence, and five-size responsive checks).
-- Teacher UI checks: `teacher-platform/scripts/browser-check.mjs` (239 checks for dashboard, question bank, transfer, classes, students, test creation, publication, student test-taking, attempts, grading, results review, and reload persistence).
-- Teacher responsive sweep: 36 checks at 1440×900, 1366×768, 768×1024, 390×844, and 320×700 for the Phase 3.6 Results review and detail (reported in [PROJECT_STATUS.md](PROJECT_STATUS.md)).
+- Game unit tests: `island-game/tests/unit/` — 7 files, 115 tests.
+- Teacher unit tests: `teacher-platform/tests/unit/` — 10 files, 185 tests (including auth client 4 and English 15).
+- Backend: `backend/tests/test_backend.py` — 18 tests covering validation, extraction, auth, CSRF, rate limits, session expiry, roles/ownership, lifecycle, grading and migrations.
+- Browser checks: Teacher 245, Teacher English 39, Game learning 45, HUD 86, Quest 58, full game 103. Exact results are in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
-See [CODE_STRUCTURE.md](CODE_STRUCTURE.md) for the file map and [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md) for commands.
+See [CODE_STRUCTURE.md](CODE_STRUCTURE.md) for files and [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md) for commands.

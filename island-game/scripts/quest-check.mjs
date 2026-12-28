@@ -346,7 +346,7 @@ async function checkResponsiveLayout(label, { panel = true, notification = true 
   );
   if (!notification) return;
   await waitForNotificationVisible();
-  const notes = await notifications();
+  const notes = (await notifications()).filter((n) => n.opacity > 0.01);
   const vw = await evaluate('innerWidth');
   const vh = await evaluate('innerHeight');
   check(

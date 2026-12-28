@@ -1,0 +1,18 @@
+[
+  { "id": "vocab-everyday", "categoryId": "vocabulary", "title": "Everyday English", "description": "Common words for home, travel, food, time and daily routines.", "difficulty": "easy" },
+  { "id": "vocab-school", "categoryId": "vocabulary", "title": "School Vocabulary", "description": "Words for school subjects, classroom objects, homework and exams.", "difficulty": "easy" },
+  { "id": "vocab-technology", "categoryId": "vocabulary", "title": "Technology Vocabulary", "description": "Words for computers, the internet, devices and online safety.", "difficulty": "medium" },
+  { "id": "vocab-academic", "categoryId": "vocabulary", "title": "Academic Vocabulary", "description": "Useful words for study, research, ideas and presentations.", "difficulty": "hard" },
+  { "id": "grammar-present-simple", "categoryId": "grammar", "title": "Present Simple", "description": "Talk about routines, facts and habits with the present simple.", "difficulty": "easy" },
+  { "id": "grammar-present-continuous", "categoryId": "grammar", "title": "Present Continuous", "description": "Describe actions happening now and temporary situations.", "difficulty": "easy" },
+  { "id": "grammar-past-simple", "categoryId": "grammar", "title": "Past Simple", "description": "Talk about finished actions and events in the past.", "difficulty": "medium" },
+  { "id": "grammar-future-simple", "categoryId": "grammar", "title": "Future Simple", "description": "Make plans, predictions and offers with will and shall.", "difficulty": "medium" },
+  { "id": "grammar-articles", "categoryId": "grammar", "title": "Articles", "description": "Choose a, an, the or no article correctly.", "difficulty": "medium" },
+  { "id": "grammar-prepositions", "categoryId": "grammar", "title": "Prepositions", "description": "Use prepositions of time, place and movement.", "difficulty": "medium" },
+  { "id": "grammar-modal-verbs", "categoryId": "grammar", "title": "Modal Verbs", "description": "Use can, could, should, must and may for ability, advice and rules.", "difficulty": "hard" },
+  { "id": "grammar-comparatives-superlatives", "categoryId": "grammar", "title": "Comparatives and Superlatives", "description": "Compare people and things with -er, more, -est and the most.", "difficulty": "hard" },
+  { "id": "reading-daily-life", "categoryId": "reading", "title": "Daily Life", "description": "Read short texts about routines, family, shopping and free time.", "difficulty": "easy" },
+  { "id": "reading-school-life", "categoryId": "reading", "title": "School Life", "description": "Read about classes, clubs, teachers and school events.", "difficulty": "easy" },
+  { "id": "reading-science-technology", "categoryId": "reading", "title": "Science and Technology", "description": "Read simple texts about inventions, space, health and computers.", "difficulty": "medium" },
+  { "id": "reading-short-stories", "categoryId": "reading", "title": "Short Stories", "description": "Follow characters, sequence, feelings and story lessons.", "difficulty": "medium" }
+]

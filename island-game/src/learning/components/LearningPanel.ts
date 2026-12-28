@@ -9,6 +9,7 @@ import { renderQuizResults } from './QuizResults';
 import { renderQuizView } from './QuizView';
 import { renderSubjectSelector } from './SubjectSelector';
 import { renderTopicSelector } from './TopicSelector';
+import { EnglishTestsController } from './TestsView';
 
 export interface LearningPanelHandlers {
   onClose(): void;
@@ -22,7 +23,7 @@ export interface LearningPanelHandlers {
   onResetProgress(): void;
 }
 
-type TTab = 'learn' | 'progress' | 'mistakes';
+type TTab = 'learn' | 'tests' | 'progress' | 'mistakes';
 
 /** Learning Panel: subjects, topic lessons, quizzes, progress, mistake review and reset. */
 export class LearningPanel {
@@ -31,10 +32,13 @@ export class LearningPanel {
   private open = false;
   private snapshot: LearningSnapshot | null = null;
   private tab: TTab = 'learn';
-  private selectedSubjectId: SubjectId = SUBJECTS[0]?.id ?? 'math';
+  private selectedSubjectId: SubjectId = SUBJECTS[0]?.id ?? 'vocabulary';
   private selectedTopicId: string | null = null;
   private resetConfirming = false;
   private retry: MistakeRetryState | null = null;
+  private readonly testsController = new EnglishTestsController(() => {
+    if (this.open && this.tab === 'tests') this.renderPanel();
+  });
 
   constructor(container: HTMLElement, private readonly handlers: LearningPanelHandlers) {
     this.overlay = el('div', 'overlay learning-overlay');
@@ -65,7 +69,7 @@ export class LearningPanel {
     this.selectedTopicId = null;
     this.resetConfirming = false;
     this.retry = null;
-    if (!SUBJECT_BY_ID[this.selectedSubjectId]) this.selectedSubjectId = SUBJECTS[0]?.id ?? 'math';
+    if (!SUBJECT_BY_ID[this.selectedSubjectId]) this.selectedSubjectId = SUBJECTS[0]?.id ?? 'vocabulary';
     this.overlay.hidden = false;
     this.renderPanel();
     this.panel.focus({ preventScroll: true });
@@ -87,6 +91,7 @@ export class LearningPanel {
     this.resetConfirming = false;
     this.retry = null;
     this.snapshot = null;
+    this.testsController.reset();
   }
 
   private renderOverview(snapshot: LearningSnapshot): HTMLElement {
@@ -180,9 +185,9 @@ export class LearningPanel {
     headIcon.innerHTML = hudIconSvg('lessons');
     headIcon.setAttribute('aria-hidden', 'true');
     const titles = el('div', 'learning-head-text');
-    const title = el('h2', 'panel-title', 'Learning');
+    const title = el('h2', 'panel-title', 'English Learning');
     title.id = 'learning-panel-title';
-    titles.append(title, el('p', 'panel-sub', 'Lessons, quizzes, progress and mistake review.'));
+    titles.append(title, el('p', 'panel-sub', 'Vocabulary, grammar, reading, published tests, progress and mistakes.'));
     const close = el('button', 'close-btn learning-close', '✕');
     close.type = 'button';
     close.setAttribute('aria-label', 'Close learning and go back to the island');
@@ -197,6 +202,7 @@ export class LearningPanel {
     tabList.setAttribute('aria-label', 'Learning sections');
     const tabDefs: Array<{ id: TTab; label: string; badge?: number }> = [
       { id: 'learn', label: 'Learn' },
+      { id: 'tests', label: 'Tests' },
       { id: 'progress', label: 'Progress' },
       { id: 'mistakes', label: 'Mistakes', ...(unreviewed > 0 ? { badge: unreviewed } : {}) },
     ];
@@ -218,6 +224,7 @@ export class LearningPanel {
         this.tab = def.id;
         this.resetConfirming = false;
         this.retry = null;
+        if (def.id === 'tests') this.testsController.enter();
         this.renderPanel();
       });
       tabList.append(tab);
@@ -225,7 +232,9 @@ export class LearningPanel {
 
     // Body
     const body = el('div', 'panel-body learning-body');
-    if (this.tab === 'progress') {
+    if (this.tab === 'tests') {
+      body.append(this.testsController.render());
+    } else if (this.tab === 'progress') {
       body.append(
         renderProgressView(snapshot.progress, this.resetConfirming, {
           onResetStart: () => {
@@ -271,7 +280,7 @@ export class LearningPanel {
 
     // Footer
     const footer = el('div', 'panel-footer learning-footer');
-    footer.append(el('span', 'learning-footer-note', 'Learning progress is saved in this browser only. It is not cloud sync.'));
+    footer.append(el('span', 'learning-footer-note', 'Learning progress is saved in this browser. Published tests and their results are saved by the teacher backend.'));
     const back = el('button', 'btn btn-blue learning-back', 'Back to the island');
     back.type = 'button';
     back.dataset.testid = 'learning-back';

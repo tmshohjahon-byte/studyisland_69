@@ -1,45 +1,31 @@
 import type { Difficulty } from '@/core/types';
-import { COMPUTER_SCIENCE_TOPICS } from './data/computer-science';
 import { ENGLISH_TOPICS } from './data/english';
-import { MATH_TOPICS } from './data/math';
-import { PHYSICS_TOPICS } from './data/physics';
 import type { LearningQuestion, LearningTopic, Lesson, Subject, SubjectId } from './types';
 
-/** Built-in academic subjects. */
+/** English-only learning categories. */
 export const SUBJECTS: readonly Subject[] = [
   {
-    id: 'math',
-    title: 'Mathematics',
-    description: 'Algebra, equations and geometry.',
-    badge: 'M',
+    id: 'vocabulary',
+    title: 'Vocabulary',
+    description: 'Everyday, school, technology and academic words.',
+    badge: 'V',
   },
   {
-    id: 'physics',
-    title: 'Physics',
-    description: 'Motion, forces and energy.',
-    badge: 'P',
+    id: 'grammar',
+    title: 'Grammar',
+    description: 'Tenses, articles, prepositions, modals and comparisons.',
+    badge: 'G',
   },
   {
-    id: 'computer-science',
-    title: 'Computer Science',
-    description: 'Programming, Python and algorithms.',
-    badge: 'C',
-  },
-  {
-    id: 'english',
-    title: 'English',
-    description: 'Vocabulary, grammar and reading.',
-    badge: 'E',
+    id: 'reading',
+    title: 'Reading',
+    description: 'Daily life, school life, science and short stories.',
+    badge: 'R',
   },
 ];
 
-/** All built-in topics, grouped by subject in subject order. */
-export const LEARNING_TOPICS: readonly LearningTopic[] = [
-  ...MATH_TOPICS,
-  ...PHYSICS_TOPICS,
-  ...COMPUTER_SCIENCE_TOPICS,
-  ...ENGLISH_TOPICS,
-];
+/** All built-in English topics, grouped by category in category order. */
+export const LEARNING_TOPICS: readonly LearningTopic[] = [...ENGLISH_TOPICS];
 
 export const SUBJECT_BY_ID: Readonly<Record<string, Subject>> = Object.fromEntries(
   SUBJECTS.map((subject) => [subject.id, subject]),

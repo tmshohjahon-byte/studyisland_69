@@ -96,16 +96,23 @@ function wrongRecord(question: LearningQuestion, attemptId = 'attempt-1'): Mista
 }
 
 describe('learning data and validation', () => {
-  it('provides four subjects with at least three complete topics each', () => {
+  it('provides three English categories with the 16 English topics', () => {
     expect(LEARNING_DATA_VALID).toBe(true);
     expect(validateLearningData(SUBJECTS, LEARNING_TOPICS)).toEqual([]);
-    expect(SUBJECTS.map((subject) => subject.id)).toEqual(['math', 'physics', 'computer-science', 'english']);
+    expect(SUBJECTS.map((subject) => subject.id)).toEqual(['vocabulary', 'grammar', 'reading']);
     for (const subject of SUBJECTS) {
       const topics = topicsForSubject(subject.id);
-      expect(topics.length, subject.id).toBeGreaterThanOrEqual(3);
+      expect(topics.length, subject.id).toBeGreaterThanOrEqual(4);
       expect(topics.every((topic) => topic.subjectId === subject.id)).toBe(true);
     }
-    expect(LEARNING_TOPICS).toHaveLength(12);
+    expect(LEARNING_TOPICS).toHaveLength(16);
+    expect(LEARNING_TOPICS.map((topic) => topic.id)).toEqual([
+      'vocab-everyday', 'vocab-school', 'vocab-technology', 'vocab-academic',
+      'grammar-present-simple', 'grammar-present-continuous', 'grammar-past-simple', 'grammar-future-simple',
+      'grammar-articles', 'grammar-prepositions', 'grammar-modal-verbs', 'grammar-comparatives-superlatives',
+      'reading-daily-life', 'reading-school-life', 'reading-science-technology', 'reading-short-stories',
+    ]);
+    expect(SUBJECTS.some((subject) => ['math', 'physics', 'computer-science', 'english'].includes(subject.id))).toBe(false);
   });
 
   it('has unique topic and question ids, full lessons and complete quizzes', () => {
@@ -141,7 +148,8 @@ describe('learning data and validation', () => {
         }
       }
     }
-    expect(questionIds.size).toBe(60);
+    expect(questionIds.size).toBe(80);
+    for (const topic of LEARNING_TOPICS) expect(topic.quiz).toHaveLength(5);
     expect(trueFalse).toBeGreaterThan(0);
     expect(multipleChoice).toBeGreaterThan(0);
     for (const topic of LEARNING_TOPICS) {
@@ -150,15 +158,15 @@ describe('learning data and validation', () => {
         expect(prerequisite).not.toBe(topic.id);
       }
     }
-    expect(TOPIC_BY_ID['math-linear-equations']!.prerequisites).toEqual(['math-algebra']);
-    expect(SUBJECT_BY_ID['computer-science']!.title).toBe('Computer Science');
+    expect(SUBJECT_BY_ID['grammar']!.title).toBe('Grammar');
+    expect(SUBJECT_BY_ID['reading']!.title).toBe('Reading');
   });
 
   it('reports broken subjects, topics and questions', () => {
     expect(validateLearningData([], []).length).toBeGreaterThanOrEqual(2);
     expect(validateLearningData([null], [null]).length).toBeGreaterThanOrEqual(2);
 
-    const base = topicOf('math-algebra');
+    const base = topicOf('vocab-everyday');
     const brokenQuestion = {
       ...base.quiz[0]!,
       id: 'broken-question',
@@ -179,7 +187,7 @@ describe('learning data and validation', () => {
     expect(errors.some((error) => error.includes('estimated learning time'))).toBe(true);
 
     const duplicate = validateLearningData(SUBJECTS, [base, { ...base }]);
-    expect(duplicate).toContain('Duplicate topic id "math-algebra".');
+    expect(duplicate).toContain('Duplicate topic id "vocab-everyday".');
 
     const cycleA = { ...base, id: 'a', prerequisites: ['b'], quiz: [] };
     const cycleB = { ...base, id: 'b', prerequisites: ['a'], quiz: [] };
@@ -191,7 +199,7 @@ describe('learning data and validation', () => {
 
 describe('quiz engine', () => {
   it('checks answers only for valid choice indexes', () => {
-    const question = topicOf('math-algebra').quiz[0]!;
+    const question = topicOf('vocab-everyday').quiz[0]!;
     expect(checkAnswer(question, question.answer)).toBe(true);
     for (const bad of [-1, question.choices.length, 1.5, Number.NaN, 99]) {
       expect(checkAnswer(question, bad)).toBe(false);
@@ -201,7 +209,7 @@ describe('quiz engine', () => {
   });
 
   it('creates independent sessions and checks true/false questions too', () => {
-    const topic = topicOf('english-grammar');
+    const topic = topicOf('grammar-present-simple');
     const trueFalseQuestion = topic.quiz.find((question) => question.type === 'true-false');
     expect(trueFalseQuestion).toBeDefined();
     expect(checkAnswer(trueFalseQuestion!, trueFalseQuestion!.answer)).toBe(true);
@@ -221,7 +229,7 @@ describe('quiz engine', () => {
   });
 
   it('validates answers, gives feedback and rejects duplicate or invalid answers', () => {
-    const topic = topicOf('math-algebra');
+    const topic = topicOf('vocab-everyday');
     const session = createQuizSession(topic, { now: new Date(NOW), attemptId: 'attempt-1' });
     expect(currentFeedback(session)).toBeNull();
     const question = session.questions[0]!;
@@ -256,7 +264,7 @@ describe('quiz engine', () => {
   });
 
   it('moves one question at a time, scores the attempt and completes exactly once', () => {
-    const topic = topicOf('math-algebra');
+    const topic = topicOf('vocab-everyday');
     let session = createQuizSession(topic, { now: new Date(NOW), attemptId: 'attempt-1' });
     expect(advanceQuiz(session)).toBeNull();
 
@@ -297,7 +305,7 @@ describe('quiz engine', () => {
   });
 
   it('computes rounded scores for other class sizes', () => {
-    const topic = topicOf('math-algebra');
+    const topic = topicOf('vocab-everyday');
     const session = createQuizSession(topic, { now: new Date(NOW), attemptId: 'score' });
     session.questions = session.questions.slice(0, 3).map((question, index) => ({ ...question, answer: 0, choices: ['A', 'B'], id: `${question.id}-${index}` }));
     session.answers = [
@@ -333,15 +341,15 @@ describe('mastery and progress rules', () => {
     const state = {
       version: 1,
       topics: {
-        'math-algebra': progress({ lessonStarted: true }),
-        'math-geometry': progress({ lessonStarted: true, lessonCompleted: true, quizAttempts: 1, bestScore: 60, latestScore: 60, correctAnswers: 3, incorrectAnswers: 2, lastAttemptAt: '2026-01-01T10:00:00.000Z' }),
-        'physics-motion': progress({ lessonStarted: true, lessonCompleted: true, quizAttempts: 2, bestScore: 100, latestScore: 80, correctAnswers: 9, incorrectAnswers: 1, lastAttemptAt: '2026-01-02T10:00:00.000Z' }),
+        'vocab-everyday': progress({ lessonStarted: true }),
+        'vocab-school': progress({ lessonStarted: true, lessonCompleted: true, quizAttempts: 1, bestScore: 60, latestScore: 60, correctAnswers: 3, incorrectAnswers: 2, lastAttemptAt: '2026-01-01T10:00:00.000Z' }),
+        'grammar-present-simple': progress({ lessonStarted: true, lessonCompleted: true, quizAttempts: 2, bestScore: 100, latestScore: 80, correctAnswers: 9, incorrectAnswers: 1, lastAttemptAt: '2026-01-02T10:00:00.000Z' }),
       },
-      mistakes: [wrongRecord(topicOf('math-algebra').quiz[0]!), { ...wrongRecord(topicOf('math-algebra').quiz[1]!, 'a2'), reviewed: true }],
+      mistakes: [wrongRecord(topicOf('vocab-everyday').quiz[0]!), { ...wrongRecord(topicOf('vocab-everyday').quiz[1]!, 'a2'), reviewed: true }],
     };
     const summary = summarizeLearning(state, LEARNING_TOPICS);
     expect(summary).toMatchObject({
-      totalTopics: 12,
+      totalTopics: 16,
       topicsStarted: 3,
       topicsCompleted: 2,
       topicsMastered: 1,
@@ -366,7 +374,7 @@ describe('mastery and progress rules', () => {
 
 describe('mistake review rules', () => {
   it('creates a mistake record only for a wrong answer with full details', () => {
-    const question = topicOf('physics-forces').quiz[0]!;
+    const question = topicOf('grammar-articles').quiz[0]!;
     const record = wrongRecord(question, 'attempt-9');
     expect(record).toEqual({
       id: mistakeIdFor('attempt-9', question.id),
@@ -395,7 +403,7 @@ describe('mistake review rules', () => {
   });
 
   it('deduplicates the same question in the same attempt', () => {
-    const questions = topicOf('cs-python').quiz;
+    const questions = topicOf('vocab-technology').quiz;
     const first = wrongRecord(questions[0]!, 'attempt-1');
     const second = wrongRecord(questions[1]!, 'attempt-1');
     const addFirst = addMistake([], first);
@@ -420,7 +428,7 @@ describe('mistake review rules', () => {
   });
 
   it('marks mistakes reviewed and not reviewed without touching other records', () => {
-    const questions = topicOf('cs-python').quiz;
+    const questions = topicOf('vocab-technology').quiz;
     const first = wrongRecord(questions[0]!, 'a1');
     const second = wrongRecord(questions[1]!, 'a1');
     const list = [first, second];
@@ -441,7 +449,7 @@ describe('mistake review rules', () => {
   });
 
   it('retries a mistake separately with no side effects', () => {
-    const question = topicOf('english-reading').quiz[0]!;
+    const question = topicOf('reading-daily-life').quiz[0]!;
     const good = retryMistake(question, question.answer)!;
     expect(good).toMatchObject({
       correct: true,
@@ -463,11 +471,11 @@ describe('mistake review rules', () => {
 
 describe('learning storage', () => {
   it('round-trips progress and mistakes through JSON', () => {
-    const question = topicOf('math-geometry').quiz[0]!;
+    const question = topicOf('vocab-school').quiz[0]!;
     const state = {
       version: 1,
       topics: {
-        'math-geometry': progress({
+        'vocab-school': progress({
           lessonStarted: true,
           lessonCompleted: true,
           quizAttempts: 2,
@@ -495,13 +503,13 @@ describe('learning storage', () => {
   });
 
   it('drops unknown topics and questions and repairs impossible values', () => {
-    const question = topicOf('math-algebra').quiz[0]!;
+    const question = topicOf('vocab-everyday').quiz[0]!;
     const record = wrongRecord(question, 'attempt-1');
     const clean = sanitizeLearningProgress({
       version: 1,
       topics: {
         'ghost-topic': progress({ lessonStarted: true, quizAttempts: 4, bestScore: 100 }),
-        'math-algebra': {
+        'vocab-everyday': {
           lessonStarted: false,
           lessonCompleted: false,
           quizAttempts: 2,
@@ -511,7 +519,7 @@ describe('learning storage', () => {
           incorrectAnswers: 99999999,
           lastAttemptAt: 'not a date',
         },
-        'physics-motion': {
+        'grammar-present-simple': {
           lessonStarted: false,
           lessonCompleted: false,
           quizAttempts: 0,
@@ -521,7 +529,7 @@ describe('learning storage', () => {
           incorrectAnswers: 5,
           lastAttemptAt: NOW,
         },
-        'english-reading': {
+        'reading-daily-life': {
           lessonStarted: false,
           lessonCompleted: true,
           quizAttempts: 0,
@@ -531,8 +539,8 @@ describe('learning storage', () => {
           incorrectAnswers: 0,
           lastAttemptAt: null,
         },
-        'cs-programming': { lessonStarted: false, lessonCompleted: false, quizAttempts: 0 },
-        'english-vocabulary': {
+        'grammar-future-simple': { lessonStarted: false, lessonCompleted: false, quizAttempts: 0 },
+        'vocab-technology': {
           lessonStarted: true,
           lessonCompleted: false,
           quizAttempts: -3,
@@ -551,7 +559,7 @@ describe('learning storage', () => {
         { ...wrongRecord(question, 'attempt-4'), questionId: 'unknown-question' },
         { ...wrongRecord(question, 'attempt-5'), explanation: '' },
         { ...wrongRecord(question, 'attempt-6'), timestamp: 'bad-date', id: 'bad-time' },
-        { ...wrongRecord(topicOf('physics-motion').quiz[0]!, 'attempt-1'), reviewed: true, id: 'other-topic' },
+        { ...wrongRecord(topicOf('grammar-present-simple').quiz[0]!, 'attempt-1'), reviewed: true, id: 'other-topic' },
         'not-a-record',
         null,
       ],
@@ -559,7 +567,7 @@ describe('learning storage', () => {
 
     expect(clean.version).toBe(1);
     expect(clean.topics['ghost-topic']).toBeUndefined();
-    expect(clean.topics['math-algebra']).toEqual({
+    expect(clean.topics['vocab-everyday']).toEqual({
       lessonStarted: true,
       lessonCompleted: true,
       quizAttempts: 2,
@@ -570,12 +578,12 @@ describe('learning storage', () => {
       lastAttemptAt: null,
     });
     // No quiz attempts: scores and counts are cleared; no remaining activity means no entry.
-    expect(clean.topics['physics-motion']).toBeUndefined();
+    expect(clean.topics['grammar-present-simple']).toBeUndefined();
     // Completed lesson without a quiz marks the lesson as started and stays Learning.
-    expect(clean.topics['english-reading']).toEqual(progress({ lessonStarted: true, lessonCompleted: true }));
+    expect(clean.topics['reading-daily-life']).toEqual(progress({ lessonStarted: true, lessonCompleted: true }));
     // No activity at all is not stored.
-    expect(clean.topics['cs-programming']).toBeUndefined();
-    expect(clean.topics['english-vocabulary']).toEqual(progress({ lessonStarted: true }));
+    expect(clean.topics['grammar-future-simple']).toBeUndefined();
+    expect(clean.topics['vocab-technology']).toEqual(progress({ lessonStarted: true }));
 
     // Duplicate attempt+question, unknown content, empty fields, bad dates and junk are dropped.
     expect(clean.mistakes).toHaveLength(3);
@@ -589,14 +597,14 @@ describe('learning storage', () => {
     // Valid records from another topic are kept, including their reviewed flag.
     expect(clean.mistakes[2]).toMatchObject({
       id: 'other-topic',
-      topicId: 'physics-motion',
+      topicId: 'grammar-present-simple',
       attemptId: 'attempt-1',
       reviewed: true,
     });
   });
 
   it('caps the saved mistake list and keeps the first valid records', () => {
-    const question = topicOf('math-algebra').quiz[0]!;
+    const question = topicOf('vocab-everyday').quiz[0]!;
     const many = Array.from({ length: 320 }, (_, index) => wrongRecord(question, `attempt-${index}`));
     const clean = sanitizeLearningProgress({ version: 1, topics: {}, mistakes: many });
     expect(clean.mistakes).toHaveLength(300);
@@ -647,7 +655,7 @@ describe('learning storage', () => {
     storage.setItem(SAVE_KEY, island);
     storage.setItem(QUEST_SAVE_KEY, quests);
 
-    const state = { version: 1, topics: { 'math-algebra': progress({ lessonStarted: true }) }, mistakes: [] };
+    const state = { version: 1, topics: { 'vocab-everyday': progress({ lessonStarted: true }) }, mistakes: [] };
     saveLearningProgress(state, storage);
     expect(JSON.parse(storage.getItem(LEARNING_SAVE_KEY)!)).toEqual(state);
     expect(storage.getItem(SAVE_KEY)).toBe(island);
@@ -662,7 +670,7 @@ describe('learning storage', () => {
 
   it('ignores storage data from another version when loading', () => {
     const storage = new MemoryStorage();
-    storage.setItem(LEARNING_SAVE_KEY, JSON.stringify({ version: 99, topics: { 'math-algebra': progress({ lessonStarted: true }) }, mistakes: [] }));
+    storage.setItem(LEARNING_SAVE_KEY, JSON.stringify({ version: 99, topics: { 'vocab-everyday': progress({ lessonStarted: true }) }, mistakes: [] }));
     expect(loadLearningProgress(storage)).toEqual(createEmptyLearningProgress());
   });
 });
@@ -676,7 +684,7 @@ describe('LearningService workflow', () => {
     const storage = new MemoryStorage();
     const clock = { now: new Date(NOW) };
     const service = makeService(storage, clock);
-    const topic = topicOf('math-algebra');
+    const topic = topicOf('vocab-everyday');
 
     expect(service.snapshot()).toEqual({
       progress: createEmptyLearningProgress(),
@@ -777,7 +785,7 @@ describe('LearningService workflow', () => {
     const storage = new MemoryStorage();
     const clock = { now: new Date(NOW) };
     const service = makeService(storage, clock);
-    const topic = topicOf('math-algebra');
+    const topic = topicOf('vocab-everyday');
 
     service.startQuiz(topic.id);
     const firstAttempt = service.sessionState()!.attemptId;
@@ -848,7 +856,7 @@ describe('LearningService workflow', () => {
   it('marks mistakes reviewed and saves the change', () => {
     const storage = new MemoryStorage();
     const service = makeService(storage, { now: new Date(NOW) });
-    const topic = topicOf('physics-energy');
+    const topic = topicOf('grammar-articles');
     service.startQuiz(topic.id);
     const question = service.sessionState()!.questions[0]!;
     service.answer(wrongChoice(question));
@@ -869,7 +877,7 @@ describe('LearningService workflow', () => {
   it('clears the in-memory quiz session without losing saved progress', () => {
     const storage = new MemoryStorage();
     const service = makeService(storage, { now: new Date(NOW) });
-    const topic = topicOf('english-vocabulary');
+    const topic = topicOf('vocab-technology');
     service.startQuiz(topic.id);
     service.answer(wrongChoice(service.sessionState()!.questions[0]!));
     expect(service.sessionState()).not.toBeNull();
@@ -895,7 +903,7 @@ describe('LearningService workflow', () => {
     const storage = new MemoryStorage();
     const clock = { now: new Date(NOW) };
     const first = makeService(storage, clock);
-    const topic = topicOf('cs-algorithms');
+    const topic = topicOf('grammar-past-simple');
     first.startQuiz(topic.id);
     for (let index = 0; index < topic.quiz.length; index += 1) {
       const question = first.sessionState()!.questions[index]!;
@@ -905,7 +913,7 @@ describe('LearningService workflow', () => {
     const savedTopics = JSON.parse(JSON.stringify(first.progressState().topics));
 
     // Start but do not finish another quiz before closing the panel.
-    const second = topicOf('english-reading');
+    const second = topicOf('reading-daily-life');
     first.startQuiz(second.id);
     first.answer(wrongChoice(first.sessionState()!.questions[0]!));
     expect(first.progressState().topics[second.id]!.quizAttempts).toBe(0);
@@ -934,10 +942,10 @@ describe('LearningService workflow', () => {
     const service = makeService(storage, { now: new Date(NOW) });
     expect(service.progressState()).toEqual(createEmptyLearningProgress());
     expect(warn).toHaveBeenCalled();
-    service.startLesson('math-algebra');
+    service.startLesson('vocab-everyday');
     const saved = JSON.parse(storage.getItem(LEARNING_SAVE_KEY)!);
     expect(saved.version).toBe(1);
-    expect(saved.topics['math-algebra'].lessonStarted).toBe(true);
+    expect(saved.topics['vocab-everyday'].lessonStarted).toBe(true);
     warn.mockRestore();
   });
 
@@ -946,7 +954,7 @@ describe('LearningService workflow', () => {
     storage.setItem(SAVE_KEY, JSON.stringify({ coins: 45 }));
     storage.setItem(QUEST_SAVE_KEY, JSON.stringify({ version: 1, active: {}, completed: [] }));
     const service = makeService(storage, { now: new Date(NOW) });
-    const topic = topicOf('physics-motion');
+    const topic = topicOf('grammar-present-simple');
     service.startQuiz(topic.id);
     for (let index = 0; index < topic.quiz.length; index += 1) {
       const question = service.sessionState()!.questions[index]!;
@@ -972,7 +980,7 @@ describe('LearningService workflow', () => {
 
   it('works without browser storage and keeps mastery readers consistent', () => {
     const service = new LearningService(null, { now: () => new Date(NOW) });
-    const topic = topicOf('cs-programming');
+    const topic = topicOf('grammar-future-simple');
     service.startQuiz(topic.id);
     for (let index = 0; index < topic.quiz.length; index += 1) {
       const question = service.sessionState()!.questions[index]!;
